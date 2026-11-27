@@ -1,0 +1,23 @@
+# Dependencies and build output (if a build tool is added later)
+node_modules/
+dist/
+build/
+.vercel/
+.netlify/
+
+# Secrets and environment settings
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editor and OS files
+.vscode/
+.idea/
+.claude/
+.DS_Store
+Thumbs.db
+desktop.ini

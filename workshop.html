@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Workshop | Nfskills</title>
+  <meta name="description" content="Nfskills workshop details, agenda and registration.">
+  <link rel="icon" href="assets/images/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/vintage.css">
+  <link rel="stylesheet" href="css/pages.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="brand" href="index.html"><img src="assets/images/logo.png" alt=""> Nfskills</a>
+      <button class="nav-toggle" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button>
+      <nav class="nav-links" aria-label="Main">
+        <div class="nav-dropdown nav-split">
+          <a class="nav-dd-link" href="programs.html">Programs</a>
+          <button class="nav-dd-toggle" aria-expanded="false" aria-controls="programs-menu" aria-label="Show the list of programs"><span class="chev" aria-hidden="true">&#9662;</span></button>
+          <div class="dd-menu" id="programs-menu">
+            <a href="course.html?slug=ai-full-stack-developer">AI-First Full Stack Developer</a>
+            <a href="course.html?slug=ai-cloud-engineer">AI-First Cloud Engineer</a>
+            <a href="course.html?slug=ai-cyber-security-expert">AI-First Cyber Security Expert</a>
+            <a href="course.html?slug=ai-data-analyst">AI-First Data Analyst</a>
+            <a class="dd-all" href="programs.html">View all programs</a>
+          </div>
+        </div>
+        <a href="index.html#stories">Reviews</a>
+        <div class="nav-dropdown">
+          <button class="nav-dd-toggle" aria-expanded="false" aria-controls="workshops-menu">Workshops <span class="chev" aria-hidden="true">&#9662;</span></button>
+          <div class="dd-menu" id="workshops-menu">
+            <a href="workshop.html?slug=workshop-1">[Workshop 1 title]</a>
+            <a href="workshop.html?slug=workshop-2">[Workshop 2 title]</a>
+            <a href="workshop.html?slug=workshop-3">[Workshop 3 title]</a>
+            <a href="workshop.html?slug=workshop-4">[Workshop 4 title]</a>
+            <a class="dd-all" href="workshops.html">View all workshops</a>
+          </div>
+        </div>
+        <div class="nav-actions">
+          <a class="btn btn-dark btn-sm" href="#register">Register</a>
+          <div class="nav-dropdown align-right">
+            <button class="nav-dd-toggle nav-dd-premium" aria-expanded="false" aria-controls="premium-menu" aria-label="Premium options">
+              <span class="premium-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            </button>
+            <div class="dd-menu" id="premium-menu">
+              <span class="dd-title">[Menu title]</span>
+              <a href="index.html#contact">[Menu item 1]</a>
+              <a href="index.html#contact">[Menu item 2]</a>
+              <a href="index.html#contact">[Menu item 3]</a>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div id="workshop"><div class="center-page"><p>Loading workshop…</p></div></div>
+
+    <section class="section dark" id="register" hidden>
+      <div class="wrap cta-grid">
+        <div>
+          <span class="eyebrow">Register</span>
+          <h2 data-fx="fill">Join this workshop</h2>
+          <p>Leave your details and we will email you the joining details and a reminder before it starts.</p>
+        </div>
+        <form class="form" data-lead-form data-success="You're registered! We will email you the details shortly." novalidate>
+          <h3 id="register-title">Register</h3>
+          <input type="hidden" name="type" value="workshop">
+          <div class="field"><label for="w-name">Full name</label><input id="w-name" name="name" autocomplete="name" required><div class="err"></div></div>
+          <div class="field"><label for="w-email">Email</label><input id="w-email" name="email" type="email" autocomplete="email" required><div class="err"></div></div>
+          <div class="field"><label for="w-phone">Phone (optional)</label><input id="w-phone" name="phone" type="tel" autocomplete="tel"><div class="err"></div></div>
+          <div class="field"><label for="w-workshop">Workshop</label><select id="w-workshop" name="workshop" data-workshop-select></select><div class="err"></div></div>
+          <button class="btn btn-primary" type="submit">Register</button>
+          <p class="form-status" role="status"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+
+  <script src="js/main.js"></script>
+  <script src="js/motion.js"></script>
+  <script src="js/workshop.js"></script>
+</body>
+</html>

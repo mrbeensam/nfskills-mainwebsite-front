@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Workshops | Nfskills</title>
+  <meta name="description" content="All Nfskills workshops: hackathons, meetups and demo days where you build with others.">
+  <link rel="icon" href="assets/images/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/vintage.css">
+  <link rel="stylesheet" href="css/pages.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="brand" href="index.html"><img src="assets/images/logo.png" alt=""> Nfskills</a>
+      <button class="nav-toggle" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button>
+      <nav class="nav-links" aria-label="Main">
+        <div class="nav-dropdown nav-split">
+          <a class="nav-dd-link" href="programs.html">Programs</a>
+          <button class="nav-dd-toggle" aria-expanded="false" aria-controls="programs-menu" aria-label="Show the list of programs"><span class="chev" aria-hidden="true">&#9662;</span></button>
+          <div class="dd-menu" id="programs-menu">
+            <a href="course.html?slug=ai-full-stack-developer">AI-First Full Stack Developer</a>
+            <a href="course.html?slug=ai-cloud-engineer">AI-First Cloud Engineer</a>
+            <a href="course.html?slug=ai-cyber-security-expert">AI-First Cyber Security Expert</a>
+            <a href="course.html?slug=ai-data-analyst">AI-First Data Analyst</a>
+            <a class="dd-all" href="programs.html">View all programs</a>
+          </div>
+        </div>
+        <a href="index.html#stories">Reviews</a>
+        <div class="nav-dropdown">
+          <button class="nav-dd-toggle" aria-expanded="false" aria-controls="workshops-menu">Workshops <span class="chev" aria-hidden="true">&#9662;</span></button>
+          <div class="dd-menu" id="workshops-menu">
+            <a href="workshop.html?slug=workshop-1">[Workshop 1 title]</a>
+            <a href="workshop.html?slug=workshop-2">[Workshop 2 title]</a>
+            <a href="workshop.html?slug=workshop-3">[Workshop 3 title]</a>
+            <a href="workshop.html?slug=workshop-4">[Workshop 4 title]</a>
+            <a class="dd-all" href="workshops.html">View all workshops</a>
+          </div>
+        </div>
+        <div class="nav-actions">
+          <a class="btn btn-dark btn-sm" href="#upcoming">Register</a>
+          <div class="nav-dropdown align-right">
+            <button class="nav-dd-toggle nav-dd-premium" aria-expanded="false" aria-controls="premium-menu" aria-label="Premium options">
+              <span class="premium-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            </button>
+            <div class="dd-menu" id="premium-menu">
+              <span class="dd-title">[Menu title]</span>
+              <a href="index.html#contact">[Menu item 1]</a>
+              <a href="index.html#contact">[Menu item 2]</a>
+              <a href="index.html#contact">[Menu item 3]</a>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Page intro -->
+    <section class="page-hero">
+      <div class="wrap">
+        <span class="eyebrow">Workshops</span>
+        <h1>Upskill continuously<br><em>with workshops.</em></h1>
+        <p class="lead">Live workshops by practitioners from leading companies, on curated topics.</p>
+      </div>
+    </section>
+
+    <!-- Upcoming (placeholder cards: replaced by workshops from the API when available) -->
+    <section class="section" id="upcoming" style="padding-top:16px">
+      <div class="wrap">
+        <div class="section-head"><h2 data-fx="flip">Upcoming workshops</h2></div>
+        <div class="ws-grid" id="workshop-grid">
+          <a class="ws-card coral" href="workshop.html?slug=workshop-1">
+            <div class="ws-poster"><span class="ws-poster-title">[Workshop 1 title]</span><span class="ws-badge">Free</span></div>
+            <div class="ws-card-body">
+              <div class="ws-card-top"><span class="ws-tag">[Workshop]</span><span class="ws-register">Register now</span></div>
+              <p class="ws-when">[Date, Day] | [Start time - End time]</p>
+              <h3>[Workshop 1 title]</h3>
+              <div class="ws-speaker"><span class="ws-avatar" aria-hidden="true">S1</span><div><b>[Speaker 1 name]</b><span>[Role] @ [Company]</span></div></div>
+            </div>
+          </a>
+          <a class="ws-card indigo" href="workshop.html?slug=workshop-2">
+            <div class="ws-poster"><span class="ws-poster-title">[Workshop 2 title]</span><span class="ws-badge">Free</span></div>
+            <div class="ws-card-body">
+              <div class="ws-card-top"><span class="ws-tag">[Workshop]</span><span class="ws-register">Register now</span></div>
+              <p class="ws-when">[Date, Day] | [Start time - End time]</p>
+              <h3>[Workshop 2 title]</h3>
+              <div class="ws-speaker"><span class="ws-avatar" aria-hidden="true">S2</span><div><b>[Speaker 2 name]</b><span>[Role] @ [Company]</span></div></div>
+            </div>
+          </a>
+          <a class="ws-card teal" href="workshop.html?slug=workshop-3">
+            <div class="ws-poster"><span class="ws-poster-title">[Workshop 3 title]</span><span class="ws-badge">Free</span></div>
+            <div class="ws-card-body">
+              <div class="ws-card-top"><span class="ws-tag">[Workshop]</span><span class="ws-register">Register now</span></div>
+              <p class="ws-when">[Date, Day] | [Start time - End time]</p>
+              <h3>[Workshop 3 title]</h3>
+              <div class="ws-speaker"><span class="ws-avatar" aria-hidden="true">S3</span><div><b>[Speaker 3 name]</b><span>[Role] @ [Company]</span></div></div>
+            </div>
+          </a>
+          <a class="ws-card violet" href="workshop.html?slug=workshop-4">
+            <div class="ws-poster"><span class="ws-poster-title">[Workshop 4 title]</span><span class="ws-badge">Free</span></div>
+            <div class="ws-card-body">
+              <div class="ws-card-top"><span class="ws-tag">[Workshop]</span><span class="ws-register">Register now</span></div>
+              <p class="ws-when">[Date, Day] | [Start time - End time]</p>
+              <h3>[Workshop 4 title]</h3>
+              <div class="ws-speaker"><span class="ws-avatar" aria-hidden="true">S4</span><div><b>[Speaker 4 name]</b><span>[Role] @ [Company]</span></div></div>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Past workshops library (placeholder rows until workshops are marked "past" in workshops.json) -->
+    <section class="section" id="past-workshops" style="padding-top:0">
+      <div class="wrap">
+        <div class="section-head"><h2 data-fx="cascade">Watch our library of past workshops for free</h2></div>
+        <div class="ws-recs" id="recordings">
+          <article class="ws-rec">
+            <span class="ws-rec-photo" aria-hidden="true">P1</span>
+            <div class="ws-rec-body">
+              <p class="ws-rec-who"><b>[Speaker name]</b> · [Role] @ [Company]</p>
+              <span class="ws-tag">[Category]</span>
+              <h3>[Past workshop 1 title]</h3>
+              <p>[One or two sentences about what this session covered.]</p>
+            </div>
+            <a class="btn btn-ghost btn-sm" href="#">▶ Access recording</a>
+          </article>
+          <article class="ws-rec">
+            <span class="ws-rec-photo" aria-hidden="true">P2</span>
+            <div class="ws-rec-body">
+              <p class="ws-rec-who"><b>[Speaker name]</b> · [Role] @ [Company]</p>
+              <span class="ws-tag">[Category]</span>
+              <h3>[Past workshop 2 title]</h3>
+              <p>[One or two sentences about what this session covered.]</p>
+            </div>
+            <a class="btn btn-ghost btn-sm" href="#">▶ Access recording</a>
+          </article>
+          <article class="ws-rec">
+            <span class="ws-rec-photo" aria-hidden="true">P3</span>
+            <div class="ws-rec-body">
+              <p class="ws-rec-who"><b>[Speaker name]</b> · [Role] @ [Company]</p>
+              <span class="ws-tag">[Category]</span>
+              <h3>[Past workshop 3 title]</h3>
+              <p>[One or two sentences about what this session covered.]</p>
+            </div>
+            <a class="btn btn-ghost btn-sm" href="#">▶ Access recording</a>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+
+  <script src="js/main.js"></script>
+  <script src="js/motion.js"></script>
+  <script src="js/workshops.js"></script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Program | Nfskills</title>
+  <link rel="icon" href="assets/images/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/vintage.css">
+  <link rel="stylesheet" href="css/pages.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="brand" href="index.html"><img src="assets/images/logo.png" alt=""> Nfskills</a>
+      <button class="nav-toggle" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button>
+      <nav class="nav-links" aria-label="Main">
+        <div class="nav-dropdown nav-split">
+          <a class="nav-dd-link" href="programs.html">Programs</a>
+          <button class="nav-dd-toggle" aria-expanded="false" aria-controls="programs-menu" aria-label="Show the list of programs"><span class="chev" aria-hidden="true">&#9662;</span></button>
+          <div class="dd-menu" id="programs-menu">
+            <a href="course.html?slug=ai-full-stack-developer">AI-First Full Stack Developer</a>
+            <a href="course.html?slug=ai-cloud-engineer">AI-First Cloud Engineer</a>
+            <a href="course.html?slug=ai-cyber-security-expert">AI-First Cyber Security Expert</a>
+            <a href="course.html?slug=ai-data-analyst">AI-First Data Analyst</a>
+            <a class="dd-all" href="programs.html">View all programs</a>
+          </div>
+        </div>
+        <a href="index.html#stories">Reviews</a>
+        <div class="nav-dropdown">
+          <button class="nav-dd-toggle" aria-expanded="false" aria-controls="workshops-menu">Workshops <span class="chev" aria-hidden="true">&#9662;</span></button>
+          <div class="dd-menu" id="workshops-menu">
+            <a href="workshop.html?slug=workshop-1">[Workshop 1 title]</a>
+            <a href="workshop.html?slug=workshop-2">[Workshop 2 title]</a>
+            <a href="workshop.html?slug=workshop-3">[Workshop 3 title]</a>
+            <a href="workshop.html?slug=workshop-4">[Workshop 4 title]</a>
+            <a class="dd-all" href="workshops.html">View all workshops</a>
+          </div>
+        </div>
+        <div class="nav-actions">
+          <a class="btn btn-dark btn-sm" href="#apply">Apply now</a>
+          <div class="nav-dropdown align-right">
+            <button class="nav-dd-toggle nav-dd-premium" aria-expanded="false" aria-controls="premium-menu" aria-label="Premium options">
+              <span class="premium-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            </button>
+            <div class="dd-menu" id="premium-menu">
+              <span class="dd-title">[Menu title]</span>
+              <a href="index.html#contact">[Menu item 1]</a>
+              <a href="index.html#contact">[Menu item 2]</a>
+              <a href="index.html#contact">[Menu item 3]</a>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div id="course"><div class="center-page"><p>Loading program…</p></div></div>
+
+    <!-- Program intro video (opened by the play button in the enrolment card) -->
+    <div class="video-modal" data-video-modal role="dialog" aria-modal="true" aria-label="Program intro video" hidden>
+      <div class="video-box">
+        <button class="video-close" type="button" data-video-close aria-label="Close video">&times;</button>
+        <div class="video-frame" data-video-frame></div>
+      </div>
+    </div>
+
+    <section class="section dark" id="apply" hidden>
+      <div class="wrap cta-grid">
+        <div>
+          <span class="eyebrow">Admissions</span>
+          <h2 data-fx="fill">Ready to start?</h2>
+          <p>Apply in under a minute. An advisor will call you to walk through the program, fees and next steps.</p>
+        </div>
+        <form class="form" data-lead-form data-success="Application received! We will call you within one working day." novalidate>
+          <h3 id="apply-title">Apply now</h3>
+          <input type="hidden" name="type" value="apply">
+          <div class="field"><label for="a-name">Full name</label><input id="a-name" name="name" autocomplete="name" required><div class="err"></div></div>
+          <div class="field"><label for="a-email">Email</label><input id="a-email" name="email" type="email" autocomplete="email" required><div class="err"></div></div>
+          <div class="field"><label for="a-phone">Phone</label><input id="a-phone" name="phone" type="tel" autocomplete="tel" required><div class="err"></div></div>
+          <div class="field"><label for="a-course">Program</label><select id="a-course" name="course" data-course-select></select><div class="err"></div></div>
+          <div class="field"><label for="a-msg">Tell us about your background (optional)</label><textarea id="a-msg" name="message"></textarea><div class="err"></div></div>
+          <button class="btn btn-primary" type="submit">Submit application</button>
+          <p class="form-status" role="status"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+
+  <script src="js/main.js"></script>
+  <script src="js/motion.js"></script>
+  <script src="js/course.js"></script>
+</body>
+</html>

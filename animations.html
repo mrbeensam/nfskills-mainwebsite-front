@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>[Page title] | Animations</title>
+  <meta name="description" content="[Page description]">
+  <link rel="icon" href="assets/images/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/animations.css">
+  <script>
+    document.documentElement.classList.replace('no-js', 'js');
+    try { if (localStorage.getItem('nfs:anim-splash-seen')) document.documentElement.classList.add('splash-seen'); } catch (e) {}
+  </script>
+</head>
+<body>
+
+  <!-- ============ 0. Intro splash (plays once per browser) ============ -->
+  <div id="at-splash" aria-hidden="true">
+    <div class="splash-panel splash-top"></div>
+    <div class="splash-panel splash-bottom"></div>
+    <div class="splash-center">
+      <svg viewBox="0 0 240 80" class="splash-mark" aria-hidden="true">
+        <path class="splash-path" d="M10 40 C 50 4, 90 76, 120 40 S 190 4, 230 40" pathLength="1"/>
+      </svg>
+      <span class="splash-name">[Brand name]</span>
+    </div>
+  </div>
+
+  <!-- ============ 1. Header: sticky, dropdown, mobile sheet ============ -->
+  <header class="site-header" data-header>
+    <div class="wrap nav">
+      <a class="brand" href="#top" aria-label="[Brand name] home">
+        <span class="brand-mark" data-logo>[Logo]</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Main">
+        <div class="nav-dropdown">
+          <button class="nav-link" aria-expanded="false" aria-controls="dd-programs" data-dropdown>[Menu item] <span class="chev">&#9662;</span></button>
+          <div class="dropdown-panel" id="dd-programs" hidden>
+            <a href="#programs">[Sub-item one]</a>
+            <a href="#programs">[Sub-item two]</a>
+            <a href="#programs">[Sub-item three]</a>
+          </div>
+        </div>
+        <a class="nav-link" href="#way">[Menu item]</a>
+        <a class="nav-link" href="#mentors">[Menu item]</a>
+        <a class="nav-link" href="#stories">[Menu item]</a>
+        <button class="btn btn-dark btn-sm" data-open-modal="signup">[CTA label]</button>
+      </nav>
+
+      <button class="nav-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="nav-sheet" data-sheet-toggle>
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile menu sheet (slides up) -->
+  <div class="sheet" id="nav-sheet" data-sheet hidden role="dialog" aria-label="Menu">
+    <div class="sheet-inner">
+      <a href="#programs" data-sheet-link>[Menu item]</a>
+      <a href="#way" data-sheet-link>[Menu item]</a>
+      <a href="#mentors" data-sheet-link>[Menu item]</a>
+      <a href="#stories" data-sheet-link>[Menu item]</a>
+      <button class="btn btn-primary" data-open-modal="signup">[CTA label]</button>
+    </div>
+  </div>
+
+  <main id="top">
+
+    <!-- ============ 2. Hero: particle headline + Mobius canvas ============ -->
+    <section class="hero wrap">
+      <div class="hero-copy">
+        <span class="eyebrow">[Eyebrow text]</span>
+        <div class="particle-wrap" data-particle-text>
+          <h1>[Main headline line one]<br><span class="flow-text">[Highlighted headline line two]</span></h1>
+          <canvas class="particle-canvas" data-particle-canvas aria-hidden="true"></canvas>
+        </div>
+        <p class="hero-lead">[Hero supporting paragraph describing the offer.]</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="#programs">[Primary CTA]</a>
+          <a class="btn btn-ghost" href="#way">[Secondary CTA]</a>
+        </div>
+      </div>
+      <figure class="hero-visual" data-parallax="0.12">
+        <canvas class="mobius" data-mobius aria-hidden="true"></canvas>
+        <figcaption class="visual-label">[Visual label]</figcaption>
+      </figure>
+    </section>
+
+    <!-- ============ 3. Logo marquee (32s, seamless loop) ============ -->
+    <section class="strip wrap" aria-label="[Strip label]">
+      <p class="strip-label">[Strip label, e.g. Partners and hiring companies]</p>
+      <div class="edge-mask">
+        <div class="logo-marquee" data-marquee>
+          <!-- Original items -->
+          <span class="logo-chip">[Logo 1]</span><span class="logo-chip">[Logo 2]</span><span class="logo-chip">[Logo 3]</span><span class="logo-chip">[Logo 4]</span><span class="logo-chip">[Logo 5]</span><span class="logo-chip">[Logo 6]</span><span class="logo-chip">[Logo 7]</span><span class="logo-chip">[Logo 8]</span>
+          <!-- Duplicate for seamless loop -->
+          <span class="logo-chip" aria-hidden="true">[Logo 1]</span><span class="logo-chip" aria-hidden="true">[Logo 2]</span><span class="logo-chip" aria-hidden="true">[Logo 3]</span><span class="logo-chip" aria-hidden="true">[Logo 4]</span><span class="logo-chip" aria-hidden="true">[Logo 5]</span><span class="logo-chip" aria-hidden="true">[Logo 6]</span><span class="logo-chip" aria-hidden="true">[Logo 7]</span><span class="logo-chip" aria-hidden="true">[Logo 8]</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 4. Stats: gradient number flow + glow canvases ============ -->
+    <section class="stats wrap">
+      <article class="stat-card" style="--phase:0s">
+        <canvas class="stat-glow" data-glow data-phase="0" aria-hidden="true"></canvas>
+        <p class="stat-value stats-number-flow">[Stat 1]</p>
+        <p class="stat-label">[Stat 1 label]</p>
+      </article>
+      <article class="stat-card" style="--phase:-1s">
+        <canvas class="stat-glow" data-glow data-phase="-1" aria-hidden="true"></canvas>
+        <p class="stat-value stats-number-flow">[Stat 2]</p>
+        <p class="stat-label">[Stat 2 label]</p>
+      </article>
+      <article class="stat-card" style="--phase:-2s">
+        <canvas class="stat-glow" data-glow data-phase="-2" aria-hidden="true"></canvas>
+        <p class="stat-value stats-number-flow">[Stat 3]</p>
+        <p class="stat-label">[Stat 3 label]</p>
+      </article>
+    </section>
+
+    <!-- ============ 5. Programs: badges, live countdown, hover lift ============ -->
+    <section id="programs" class="section wrap">
+      <header class="section-head" data-reveal="up">
+        <h2 class="section-title" data-scramble>[Programs section heading]</h2>
+        <p class="section-sub">[Programs section sub-heading]</p>
+      </header>
+
+      <div class="program-grid">
+        <article class="program-card" data-reveal="up" style="--d:0ms">
+          <span class="badge">[Badge: enrolment status]</span>
+          <h3>[Program title 1]</h3>
+          <p>[Program description 1]</p>
+          <div class="countdown" data-countdown data-deadline="2026-12-31T23:59:59+05:30">
+            <span class="countdown-label">[Countdown label]</span>
+            <span class="countdown-value" data-count-value>--d : --h : --m : --s</span>
+          </div>
+          <a class="card-link" href="#contact">[Learn more] &rarr;</a>
+        </article>
+
+        <article class="program-card" data-reveal="up" style="--d:120ms">
+          <span class="badge badge-dim">[Badge: enrolment status]</span>
+          <h3>[Program title 2]</h3>
+          <p>[Program description 2]</p>
+          <a class="card-link" href="#contact">[Learn more] &rarr;</a>
+        </article>
+
+        <article class="program-card" data-reveal="up" style="--d:240ms">
+          <span class="badge badge-dim">[Badge: enrolment status]</span>
+          <h3>[Program title 3]</h3>
+          <p>[Program description 3]</p>
+          <a class="card-link" href="#contact">[Learn more] &rarr;</a>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ 6. "The way": auto-cycling steps with progress bars ============ -->
+    <section id="way" class="section wrap">
+      <h2 class="section-title trace-heading" data-trace>
+        [Way section heading]
+        <svg class="trace-underline" viewBox="0 0 300 12" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M2 8 C 80 2, 180 12, 298 4" pathLength="1"/>
+        </svg>
+      </h2>
+      <ol class="way-list" data-way>
+        <li class="way-step is-active" tabindex="0">
+          <span class="way-num">01</span>
+          <div><h3>[Step 1 title]</h3><p>[Step 1 description]</p></div>
+          <span class="way-bar" aria-hidden="true"></span>
+        </li>
+        <li class="way-step" tabindex="0">
+          <span class="way-num">02</span>
+          <div><h3>[Step 2 title]</h3><p>[Step 2 description]</p></div>
+          <span class="way-bar" aria-hidden="true"></span>
+        </li>
+        <li class="way-step" tabindex="0">
+          <span class="way-num">03</span>
+          <div><h3>[Step 3 title]</h3><p>[Step 3 description]</p></div>
+          <span class="way-bar" aria-hidden="true"></span>
+        </li>
+      </ol>
+    </section>
+
+    <!-- ============ 7. Ethos ticker (nova-ethos marquee, 33.33% loop) ============ -->
+    <section class="ticker" aria-label="[Ticker label]">
+      <div class="ticker-track">
+        <span>[Ticker word 1]</span><span class="dot-sep">&bull;</span><span>[Ticker word 2]</span><span class="dot-sep">&bull;</span><span>[Ticker word 3]</span><span class="dot-sep">&bull;</span>
+        <span>[Ticker word 1]</span><span class="dot-sep">&bull;</span><span>[Ticker word 2]</span><span class="dot-sep">&bull;</span><span>[Ticker word 3]</span><span class="dot-sep">&bull;</span>
+        <span>[Ticker word 1]</span><span class="dot-sep">&bull;</span><span>[Ticker word 2]</span><span class="dot-sep">&bull;</span><span>[Ticker word 3]</span><span class="dot-sep">&bull;</span>
+      </div>
+    </section>
+
+    <!-- ============ 8. Events marquee (44s, pauses on hover) ============ -->
+    <section class="section wrap">
+      <header class="section-head" data-reveal="down">
+        <h2 class="section-title">[Events section heading]</h2>
+        <p class="section-sub">[Events section sub-heading]</p>
+      </header>
+      <div class="events-marquee" data-hover-pause>
+        <div class="events-marquee-track">
+          <article class="event-card" data-highlight="event"><span class="event-date">[Event date]</span><h3>[Event name 1]</h3><p>[City]</p></article>
+          <article class="event-card"><span class="event-date">[Event date]</span><h3>[Event name 2]</h3><p>[City]</p></article>
+          <article class="event-card"><span class="event-date">[Event date]</span><h3>[Event name 3]</h3><p>[City]</p></article>
+          <article class="event-card"><span class="event-date">[Event date]</span><h3>[Event name 4]</h3><p>[City]</p></article>
+          <article class="event-card" aria-hidden="true"><span class="event-date">[Event date]</span><h3>[Event name 1]</h3><p>[City]</p></article>
+          <article class="event-card" aria-hidden="true"><span class="event-date">[Event date]</span><h3>[Event name 2]</h3><p>[City]</p></article>
+          <article class="event-card" aria-hidden="true"><span class="event-date">[Event date]</span><h3>[Event name 3]</h3><p>[City]</p></article>
+          <article class="event-card" aria-hidden="true"><span class="event-date">[Event date]</span><h3>[Event name 4]</h3><p>[City]</p></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 9. Mentor rows (mm-scroll, opposite directions, pause on hover) ============ -->
+    <section id="mentors" class="section wrap">
+      <header class="section-head" data-reveal="up">
+        <h2 class="section-title" data-scramble>[Mentors section heading]</h2>
+      </header>
+      <div class="mm-row" data-hover-pause>
+        <div class="mm-track" style="animation-duration:96s">
+          <div class="mentor-card"><span class="avatar">[Photo]</span><div><strong>[Mentor name]</strong><span>[Role, company]</span></div></div>
+          <div class="mentor-card"><span class="avatar">[Photo]</span><div><strong>[Mentor name]</strong><span>[Role, company]</span></div></div>
+          <div class="mentor-card"><span class="avatar">[Photo]</span><div><strong>[Mentor name]</strong><span>[Role, company]</span></div></div>
+          <div class="mentor-card"><span class="avatar">[Photo]</span><div><strong>[Mentor name]</strong><span>[Role, company]</span></div></div>
+          <div class="mentor-card" aria-hidden="true"><span class="avatar">[Photo]</span><div><strong>[Mentor name]</strong><span>[Role, company]</span></div></div>
+          <div class="mentor-card" aria-hidden="true"><span class="avatar">[Photo]</span><div><strong>[Mentor name]</strong><span>[Role, company]</span></div></div>
+          <div class="mentor-card" aria-hidden="true"><span class="avatar">[Photo]</span><div><strong>[Mentor name]</strong><span>[Role, company]</span></div></div>
+          <div class="mentor-card" aria-hidden="true"><span class="avatar">[Photo]</span><div><strong>[Mentor name]</strong><span>[Role, company]</span></div></div>
+        </div>
+      </div>
+      <div class="mm-row" data-hover-pause>
+        <div class="mm-track reverse" style="animation-duration:136s">
+          <div class="mentor-card"><span class="avatar">[Photo]</span><div><strong>[Mentor name]</strong><span>[Role, company]</span></div></div>
+          <div class="mentor-card"><span class="avatar">[Photo]</span><div><strong>[Mentor name]</strong><span>[Role, company]</span></div></div>
+          <div class="mentor-card"><span class="avatar">[Photo]</span><div><strong>[Mentor name]</strong><span>[Role, company]</span></div></div>
+          <div class="mentor-card"><span class="avatar">[Photo]</span><div><strong>[Mentor name]</strong><span>[Role, company]</span></div></div>
+          <div class="mentor-card" aria-hidden="true"><span class="avatar">[Photo]</span><div><strong>[Mentor name]</strong><span>[Role, company]</span></div></div>
+          <div class="mentor-card" aria-hidden="true"><span class="avatar">[Photo]</span><div><strong>[Mentor name]</strong><span>[Role, company]</span></div></div>
+          <div class="mentor-card" aria-hidden="true"><span class="avatar">[Photo]</span><div><strong>[Mentor name]</strong><span>[Role, company]</span></div></div>
+          <div class="mentor-card" aria-hidden="true"><span class="avatar">[Photo]</span><div><strong>[Mentor name]</strong><span>[Role, company]</span></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 10. Stories: skeleton -> content, vertical columns, horizontal quote tracks ============ -->
+    <section id="stories" class="section wrap">
+      <header class="section-head" data-reveal="up">
+        <h2 class="section-title">[Stories section heading]</h2>
+        <p class="section-sub">[Stories section sub-heading]</p>
+      </header>
+
+      <!-- Skeleton shown while content "loads" -->
+      <div class="skeleton-grid" data-skeleton aria-hidden="true">
+        <div class="skel-card wave"><span class="skel-line w40"></span><span class="skel-line w90"></span><span class="skel-line w70"></span></div>
+        <div class="skel-card wave"><span class="skel-line w40"></span><span class="skel-line w90"></span><span class="skel-line w70"></span></div>
+        <div class="skel-card wave"><span class="skel-line w40"></span><span class="skel-line w90"></span><span class="skel-line w70"></span></div>
+      </div>
+
+      <div class="stories-content" data-stories hidden>
+        <!-- Vertical columns: up / down / up (Duu8EG pattern) -->
+        <div class="vcols">
+          <div class="vcol" data-dir="up">
+            <div class="vcol-track primary">
+              <blockquote class="quote-card"><p>[Quote 1]</p><footer>[Name], [Role]</footer></blockquote>
+              <blockquote class="quote-card"><p>[Quote 2]</p><footer>[Name], [Role]</footer></blockquote>
+              <blockquote class="quote-card"><p>[Quote 3]</p><footer>[Name], [Role]</footer></blockquote>
+            </div>
+            <div class="vcol-track secondary">
+              <blockquote class="quote-card"><p>[Quote 4]</p><footer>[Name], [Role]</footer></blockquote>
+              <blockquote class="quote-card"><p>[Quote 5]</p><footer>[Name], [Role]</footer></blockquote>
+              <blockquote class="quote-card"><p>[Quote 6]</p><footer>[Name], [Role]</footer></blockquote>
+            </div>
+          </div>
+          <div class="vcol" data-dir="down">
+            <div class="vcol-track primary">
+              <blockquote class="quote-card highlight-comment" data-highlight="comment"><p>[Quote 7]</p><footer>[Name], [Role]</footer></blockquote>
+              <blockquote class="quote-card"><p>[Quote 8]</p><footer>[Name], [Role]</footer></blockquote>
+              <blockquote class="quote-card"><p>[Quote 9]</p><footer>[Name], [Role]</footer></blockquote>
+            </div>
+            <div class="vcol-track secondary">
+              <blockquote class="quote-card"><p>[Quote 10]</p><footer>[Name], [Role]</footer></blockquote>
+              <blockquote class="quote-card"><p>[Quote 11]</p><footer>[Name], [Role]</footer></blockquote>
+              <blockquote class="quote-card"><p>[Quote 12]</p><footer>[Name], [Role]</footer></blockquote>
+            </div>
+          </div>
+          <div class="vcol" data-dir="up">
+            <div class="vcol-track primary">
+              <blockquote class="quote-card"><p>[Quote 13]</p><footer>[Name], [Role]</footer></blockquote>
+              <blockquote class="quote-card"><p>[Quote 14]</p><footer>[Name], [Role]</footer></blockquote>
+              <blockquote class="quote-card"><p>[Quote 15]</p><footer>[Name], [Role]</footer></blockquote>
+            </div>
+            <div class="vcol-track secondary">
+              <blockquote class="quote-card"><p>[Quote 16]</p><footer>[Name], [Role]</footer></blockquote>
+              <blockquote class="quote-card"><p>[Quote 17]</p><footer>[Name], [Role]</footer></blockquote>
+              <blockquote class="quote-card"><p>[Quote 18]</p><footer>[Name], [Role]</footer></blockquote>
+            </div>
+          </div>
+        </div>
+
+        <!-- Horizontal quote tracks: left and right (i4vaga / kPf20a pattern) -->
+        <div class="quote-row" data-hover-pause>
+          <div class="quote-track" style="animation-duration:60s">
+            <blockquote class="quote-chip">[Short quote 1]</blockquote><blockquote class="quote-chip">[Short quote 2]</blockquote><blockquote class="quote-chip">[Short quote 3]</blockquote><blockquote class="quote-chip">[Short quote 4]</blockquote>
+            <blockquote class="quote-chip" aria-hidden="true">[Short quote 1]</blockquote><blockquote class="quote-chip" aria-hidden="true">[Short quote 2]</blockquote><blockquote class="quote-chip" aria-hidden="true">[Short quote 3]</blockquote><blockquote class="quote-chip" aria-hidden="true">[Short quote 4]</blockquote>
+          </div>
+        </div>
+        <div class="quote-row" data-hover-pause>
+          <div class="quote-track reverse" style="animation-duration:72s">
+            <blockquote class="quote-chip">[Short quote 5]</blockquote><blockquote class="quote-chip">[Short quote 6]</blockquote><blockquote class="quote-chip">[Short quote 7]</blockquote><blockquote class="quote-chip">[Short quote 8]</blockquote>
+            <blockquote class="quote-chip" aria-hidden="true">[Short quote 5]</blockquote><blockquote class="quote-chip" aria-hidden="true">[Short quote 6]</blockquote><blockquote class="quote-chip" aria-hidden="true">[Short quote 7]</blockquote><blockquote class="quote-chip" aria-hidden="true">[Short quote 8]</blockquote>
+          </div>
+        </div>
+
+        <div class="loader-row">
+          <button class="btn btn-ghost" data-load-more>[Load more label]</button>
+          <span class="dots" aria-hidden="true"><span class="dot"></span><span class="dot"></span><span class="dot"></span></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 11. Community strips (_7C3tBW and qdqmYq patterns, edge fades) ============ -->
+    <section class="section wrap">
+      <header class="section-head" data-reveal="down">
+        <h2 class="section-title">[Community section heading]</h2>
+      </header>
+
+      <div class="pair-marquee">
+        <div class="pair-track a" style="animation-duration:60s">[Community location 1] &middot; [Community location 2] &middot; [Community location 3] &middot; [Community location 4]</div>
+        <div class="pair-track b" style="animation-duration:60s" aria-hidden="true">[Community location 1] &middot; [Community location 2] &middot; [Community location 3] &middot; [Community location 4]</div>
+      </div>
+
+      <div class="chip-marquee" data-hover-pause>
+        <div class="chip-track a">
+          <span class="chip">[City chip 1]</span><span class="chip">[City chip 2]</span><span class="chip">[City chip 3]</span><span class="chip">[City chip 4]</span><span class="chip">[City chip 5]</span>
+        </div>
+        <div class="chip-track b" aria-hidden="true">
+          <span class="chip">[City chip 1]</span><span class="chip">[City chip 2]</span><span class="chip">[City chip 3]</span><span class="chip">[City chip 4]</span><span class="chip">[City chip 5]</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 12. Founders' note: scramble heading, highlight fade, streaming "ask" ============ -->
+    <section class="section wrap narrow">
+      <h2 class="section-title" data-scramble>[Founders note heading]</h2>
+      <blockquote class="note" data-reveal="up">
+        <p>[Founders note paragraph 1]</p>
+        <p>[Founders note paragraph 2]</p>
+        <p class="flow-text">[Founders note closing line]</p>
+        <footer>[Founder name 1] &amp; [Founder name 2]</footer>
+      </blockquote>
+    </section>
+
+    <!-- ============ 13. Ask: streaming text with blinking cursor ============ -->
+    <section class="section wrap narrow">
+      <h2 class="section-title">[Ask section heading]</h2>
+      <form class="ask" data-ask>
+        <label class="sr-only" for="ask-q">[Ask input label]</label>
+        <input id="ask-q" name="q" type="text" placeholder="[Ask input placeholder]" autocomplete="off">
+        <button class="btn btn-primary" type="submit">[Ask button label]</button>
+      </form>
+      <div class="answer" data-answer aria-live="polite">
+        <span class="stream-text" data-stream></span><span class="cursor" aria-hidden="true">|</span>
+      </div>
+    </section>
+
+    <!-- ============ 14. FAQ accordion with collapse animation + tooltip ============ -->
+    <section class="section wrap narrow">
+      <h2 class="section-title">[FAQ section heading]</h2>
+
+      <div class="faq" data-accordion>
+        <div class="faq-item highlight-question" data-highlight="question">
+          <button class="faq-q" aria-expanded="false" aria-controls="faq-a1" id="faq-b1">[Question 1]</button>
+          <div class="faq-a" id="faq-a1" role="region" aria-labelledby="faq-b1" hidden><div class="faq-inner">[Answer 1]</div></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" aria-expanded="false" aria-controls="faq-a2" id="faq-b2">[Question 2]</button>
+          <div class="faq-a" id="faq-a2" role="region" aria-labelledby="faq-b2" hidden><div class="faq-inner">[Answer 2]</div></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" aria-expanded="false" aria-controls="faq-a3" id="faq-b3">[Question 3]</button>
+          <div class="faq-a" id="faq-a3" role="region" aria-labelledby="faq-b3" hidden><div class="faq-inner">[Answer 3]</div></div>
+        </div>
+      </div>
+
+      <p class="tooltip-demo">
+        <span class="tip" data-tooltip="[Tooltip text]" tabindex="0">[Hover or focus me]</span>
+      </p>
+    </section>
+
+    <!-- ============ 15. Backers grid: staggered reveal + hover ============ -->
+    <section class="section wrap">
+      <header class="section-head" data-reveal="up">
+        <h2 class="section-title">[Backers section heading]</h2>
+        <p class="section-sub">[Backers section sub-heading]</p>
+      </header>
+      <div class="backers">
+        <article class="backer" data-reveal="up" style="--d:0ms"><strong>[Backer name]</strong><span>[Backer role]</span></article>
+        <article class="backer" data-reveal="up" style="--d:90ms"><strong>[Backer name]</strong><span>[Backer role]</span></article>
+        <article class="backer" data-reveal="up" style="--d:180ms"><strong>[Backer name]</strong><span>[Backer role]</span></article>
+        <article class="backer" data-reveal="up" style="--d:270ms"><strong>[Backer name]</strong><span>[Backer role]</span></article>
+        <article class="backer" data-reveal="up" style="--d:360ms"><strong>[Backer name]</strong><span>[Backer role]</span></article>
+        <article class="backer" data-reveal="up" style="--d:450ms"><strong>[Backer name]</strong><span>[Backer role]</span></article>
+      </div>
+    </section>
+
+    <!-- ============ 16. Sign-up modal and side panel triggers ============ -->
+    <section id="contact" class="section wrap cta-band">
+      <h2 class="section-title">[Closing CTA heading]</h2>
+      <div class="hero-cta">
+        <button class="btn btn-primary" data-open-modal="signup">[Primary CTA]</button>
+        <button class="btn btn-ghost" data-open-sidebar="right">[Open side panel]</button>
+        <button class="btn btn-ghost" data-open-sidebar="left">[Open left panel]</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Overlay shared by modal and side panel -->
+  <div class="overlay" data-overlay hidden></div>
+
+  <!-- Modal (modal-in / fade-in) -->
+  <div class="modal" id="signup-modal" data-modal="signup" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+    <button class="icon-btn modal-close" aria-label="Close" data-close>&times;</button>
+    <h2 id="modal-title">[Modal heading]</h2>
+    <form data-modal-form>
+      <label>[Field label 1]<input name="name" type="text" placeholder="[Field placeholder 1]" required></label>
+      <label>[Field label 2]<input name="contact" type="email" placeholder="[Field placeholder 2]" required></label>
+      <button class="btn btn-primary btn-block" type="submit">
+        <span class="btn-text">[Submit label]</span>
+        <span class="spinner" aria-hidden="true"></span>
+      </button>
+    </form>
+  </div>
+
+  <!-- Side panel (sidebar-in-left / sidebar-in-right) -->
+  <aside class="sidebar" data-sidebar data-side="right" aria-label="[Side panel label]" hidden>
+    <div class="sidebar-head">
+      <h2>[Side panel heading]</h2>
+      <button class="icon-btn" aria-label="Close" data-close>&times;</button>
+    </div>
+    <p>[Side panel content]</p>
+  </aside>
+  <aside class="sidebar" data-sidebar data-side="left" aria-label="[Side panel label]" hidden>
+    <div class="sidebar-head">
+      <h2>[Side panel heading]</h2>
+      <button class="icon-btn" aria-label="Close" data-close>&times;</button>
+    </div>
+    <p>[Side panel content]</p>
+  </aside>
+
+  <!-- Toast (fade-in / fade-out) -->
+  <div class="toast" role="status" aria-live="polite" data-toast></div>
+
+  <!-- ============ 17. Footer: pulse live dot ============ -->
+  <footer class="site-footer">
+    <div class="wrap footer-row">
+      <p><span class="live-dot" aria-hidden="true"></span> [Footer status line]</p>
+      <p>[Footer address] &middot; [Footer phone]</p>
+    </div>
+  </footer>
+
+  <script src="js/animations.js"></script>
+</body>
+</html>
