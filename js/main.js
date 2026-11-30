@@ -6,6 +6,14 @@ const API = (() => {
   return local && location.port !== '5000' ? 'http://localhost:5000/api' : '/api';
 })();
 
+// Each program page and workshop page has its own accent colour (defined at the end of styles.css).
+// Set before the page paints, from the ?slug= in the address.
+(() => {
+  const page = location.pathname.split('/').pop().replace(/\.html$/, '');
+  const slug = new URLSearchParams(location.search).get('slug');
+  if ((page === 'course' || page === 'workshop') && slug) document.documentElement.dataset.accent = slug;
+})();
+
 const esc = (value) =>
   String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -62,12 +70,95 @@ function initProgramsMenu() {
   });
 }
 
+/* ---------- Menu panel: slides in from the right (menu button on desktop, ☰ on phones) ---------- */
+const MENU_PROGRAMS = [
+  ['AI-First Full Stack Developer', 'course.html?slug=ai-full-stack-developer'],
+  ['AI-First Cloud Engineer', 'course.html?slug=ai-cloud-engineer'],
+  ['AI-First Cyber Security Expert', 'course.html?slug=ai-cyber-security-expert'],
+  ['AI-First Data Analyst', 'course.html?slug=ai-data-analyst'],
+];
+const MENU_WORKSHOPS = [1, 2, 3, 4].map((n) => [`[Workshop ${n} title]`, `workshop.html?slug=workshop-${n}`]);
+const MENU_EXPLORE = [
+  ['All programs', 'programs.html'], ['All workshops', 'workshops.html'], ['How it works', 'index.html#way'],
+  ['Mentors', 'index.html#mentors'], ['Reviews', 'index.html#stories'], ['Network', 'index.html#network'],
+];
+const MENU_COMPANY = [
+  ["Founders' note", 'index.html#founders'], ['Contact us', 'index.html#contact'],
+  ['Terms & conditions', 'terms.html'], ['Privacy policy', 'privacy.html'], ['Refund policy', 'refund.html'],
+];
+
+function initMenuDrawer() {
+  const menuBtn = document.querySelector('.nav-dd-premium');
+  const phoneBtn = document.querySelector('.nav-toggle');
+  if (!menuBtn && !phoneBtn) return;
+  // The menu button used to open a small dropdown; it now opens the panel instead.
+  if (menuBtn) {
+    const wrap = menuBtn.closest('.nav-dropdown');
+    wrap?.querySelector('.dd-menu')?.remove();
+    wrap?.classList.replace('nav-dropdown', 'nav-menu-btn');
+    menuBtn.setAttribute('aria-label', 'Open menu');
+    menuBtn.setAttribute('aria-controls', 'site-menu');
+  }
+  // Use the header's own lists when the page has them, so the panel always matches the header.
+  const fromHeader = (id, fallback) => {
+    const found = [...document.querySelectorAll(`#${id} a:not(.dd-all)`)].map((a) => [a.textContent.trim(), a.getAttribute('href')]);
+    return found.length ? found : fallback;
+  };
+  const list = (items, cls) => `<ul class="${cls}">${items.map(([t, h], i) => `<li style="--i:${i}"><a href="${esc(h)}">${esc(t)}${cls === 'mdr-big' ? '<i aria-hidden="true">↗</i>' : ''}</a></li>`).join('')}</ul>`;
+  const drawer = document.createElement('div');
+  drawer.className = 'mdr';
+  drawer.id = 'site-menu';
+  drawer.innerHTML = `
+    <div class="mdr-backdrop"></div>
+    <aside class="mdr-panel" role="dialog" aria-modal="true" aria-label="Menu">
+      <div class="mdr-head">
+        <span class="mdr-title">Menu</span>
+        <a class="mdr-signup" href="index.html#contact"><span>Sign up</span><i aria-hidden="true">›</i></a>
+        <button class="mdr-close" type="button" aria-label="Close menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+      </div>
+      <div class="mdr-body">
+        <section><span class="mdr-label">Programs</span>${list(fromHeader('programs-menu', MENU_PROGRAMS), 'mdr-big')}</section>
+        <section><span class="mdr-label">Workshops</span>${list(fromHeader('workshops-menu', MENU_WORKSHOPS), 'mdr-mid')}</section>
+        <div class="mdr-cols">
+          <section><span class="mdr-label">Explore</span>${list(MENU_EXPLORE, 'mdr-small')}</section>
+          <section><span class="mdr-label">Company</span>${list(MENU_COMPANY, 'mdr-small')}</section>
+        </div>
+      </div>
+    </aside>`;
+  document.body.appendChild(drawer);
+
+  let opener = null;
+  const setOpen = (open) => {
+    drawer.classList.toggle('is-open', open);
+    document.documentElement.classList.toggle('mdr-lock', open);
+    [menuBtn, phoneBtn].forEach((b) => b?.setAttribute('aria-expanded', String(open)));
+    if (open) {
+      opener = document.activeElement;
+      setTimeout(() => drawer.querySelector('.mdr-close').focus({ preventScroll: true }), 60);
+    } else if (opener && drawer.contains(document.activeElement)) {
+      opener.focus({ preventScroll: true });
+    }
+  };
+  [menuBtn, phoneBtn].forEach((b) => b?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setOpen(!drawer.classList.contains('is-open'));
+  }));
+  drawer.querySelector('.mdr-close').addEventListener('click', () => setOpen(false));
+  drawer.querySelector('.mdr-backdrop').addEventListener('click', () => setOpen(false));
+  drawer.addEventListener('click', (e) => { if (e.target.closest('a')) setOpen(false); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && drawer.classList.contains('is-open')) setOpen(false);
+  });
+}
+
 /* ---------- Mobile nav ---------- */
 function initNav() {
+  initMenuDrawer();
   initProgramsMenu();
   const toggle = document.querySelector('.nav-toggle');
   const links = document.querySelector('.nav-links');
   if (!toggle || !links) return;
+  if (document.getElementById('site-menu')) return; // ☰ opens the menu panel instead
   toggle.addEventListener('click', () => {
     const open = links.classList.toggle('open');
     toggle.setAttribute('aria-expanded', String(open));
@@ -282,7 +373,7 @@ function workshopCard(w) {
   const href = `workshop.html?slug=${encodeURIComponent(w.slug)}`;
   const d = w.date ? new Date(w.date) : null;
   const ok = d && !Number.isNaN(d.getTime());
-  return `<a class="ws-card ${esc(w.accent)}" href="${href}" data-category="${esc(w.category || "")}">
+  return `<a class="ws-card ${esc(w.accent)}" href="${href}" data-accent="${esc(w.slug)}" data-category="${esc(w.category || "")}">
     <div class="ws-poster">
       ${w.thumbnail ? `<img src="${esc(w.thumbnail)}" alt="" loading="lazy">` : `
         <span class="ws-poster-date"><b>${ok ? d.getDate() : "[00]"}</b><span>${ok ? esc(d.toLocaleDateString("en-IN", { month: "short" })) : "[Mon]"}</span></span>
@@ -331,6 +422,9 @@ function whatsappLink() {
 
 function initWhatsApp() {
   if (document.querySelector('.wa-widget')) return;
+  // Only on the program and workshop pages (not the home page or the legal pages)
+  const page = location.pathname.split('/').pop().replace(/\.html$/, ''); // works with or without .html in the address
+  if (!['programs', 'course', 'workshops', 'workshop'].includes(page)) return;
   const wrap = document.createElement('div');
   wrap.className = 'wa-widget';
   wrap.innerHTML = `
@@ -367,6 +461,22 @@ function initWhatsApp() {
     if (e.key === 'Escape' && wrap.classList.contains('is-open')) { setOpen(false); float.focus(); }
   });
   document.addEventListener('click', (e) => { if (!wrap.contains(e.target)) setOpen(false); });
+
+  // Rise above the footer's last row (legal links, email, phone) so the button never covers it
+  const footRow = document.querySelector('.footer-bottom');
+  if (footRow) {
+    let queued = false;
+    const lift = () => {
+      queued = false;
+      const base = parseFloat(getComputedStyle(wrap).bottom) || 0;
+      const overlap = innerHeight - footRow.getBoundingClientRect().top + 12 - base;
+      wrap.style.translate = overlap > 0 ? `0 ${-Math.round(overlap)}px` : '';
+    };
+    const queue = () => { if (!queued) { queued = true; requestAnimationFrame(lift); } };
+    addEventListener('scroll', queue, { passive: true });
+    addEventListener('resize', queue);
+    lift();
+  }
 }
 
 document.addEventListener('DOMContentLoaded', () => {

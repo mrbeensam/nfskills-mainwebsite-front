@@ -16,6 +16,7 @@
   --gold-2: #f0d9a5;
   --gold-deep: #c49c58;
   --gold-soft: #d9b97818;
+  --gold-mid: #e4c98f;
   --blue: #83a9d7;
   --blue-soft: #83a9d718;
   --green: #83c99a;
@@ -40,7 +41,7 @@ body {
   font-family: var(--font);
   background:
     radial-gradient(1200px 600px at 85% -10%, #83a9d712, transparent 60%),
-    radial-gradient(900px 500px at -10% 40%, #d9b9780d, transparent 60%),
+    radial-gradient(900px 500px at -10% 40%, color-mix(in srgb, var(--gold) 5%, transparent), transparent 60%),
     var(--bg);
   color: var(--ink);
   line-height: 1.6;
@@ -81,9 +82,9 @@ button { font: inherit; cursor: pointer; }
 .btn:hover { transform: translateY(-1px); }
 .btn-primary {
   background: var(--gold); color: #17130c; border-color: var(--gold);
-  box-shadow: 0 8px 22px -10px rgba(217, 185, 120, .7);
+  box-shadow: 0 8px 22px -10px color-mix(in srgb, var(--gold) 70%, transparent);
 }
-.btn-primary:hover { background: var(--gold-2); border-color: var(--gold-2); box-shadow: 0 12px 26px -10px rgba(240, 217, 165, .8); }
+.btn-primary:hover { background: var(--gold-2); border-color: var(--gold-2); box-shadow: 0 12px 26px -10px color-mix(in srgb, var(--gold-2) 80%, transparent); }
 .btn-dark { background: #05070a; color: var(--gold-2); border-color: var(--gold); }
 .btn-dark:hover { background: var(--gold); color: #17130c; }
 .btn-ghost { background: transparent; color: var(--blue); border-color: var(--blue); }
@@ -303,7 +304,7 @@ button { font: inherit; cursor: pointer; }
 .founders-letter { --mx: 50%; --my: 0%; }
 .founders-letter::after {
   content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-  background: radial-gradient(460px circle at var(--mx) var(--my), #d9b9781c, transparent 62%);
+  background: radial-gradient(460px circle at var(--mx) var(--my), color-mix(in srgb, var(--gold) 11%, transparent), transparent 62%);
   opacity: 0; transition: opacity .3s;
 }
 .founders-letter:hover::after { opacity: 1; }
@@ -330,11 +331,11 @@ button { font: inherit; cursor: pointer; }
    newest ≤4 words is a short colour/glow swap, not motion. */
 .lt-w { color: #d8d5cd; opacity: .2; transition: opacity .3s ease, color .25s ease, text-shadow .25s ease; }
 .lt-w.is-ink { opacity: 1; }
-.lt-w.is-fresh { color: var(--gold-2); text-shadow: 0 0 14px #d9b97899; }
+.lt-w.is-fresh { color: var(--gold-2); text-shadow: 0 0 14px color-mix(in srgb, var(--gold) 60%, transparent); }
 .lt-nib {
   position: absolute; left: 0; top: 0; width: 9px; height: 1.25em; margin-top: .2em; pointer-events: none;
   border-radius: 1px 1px 6px 6px; background: linear-gradient(180deg, var(--gold-2), var(--gold-deep));
-  box-shadow: 0 0 12px #d9b978aa; opacity: 0;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--gold) 67%, transparent); opacity: 0;
   clip-path: polygon(0 0, 100% 0, 100% 55%, 50% 100%, 0 55%);
   transition: transform .28s cubic-bezier(.3, .7, .3, 1), opacity .3s;
 }
@@ -377,7 +378,7 @@ button { font: inherit; cursor: pointer; }
   opacity: 0; will-change: transform, opacity; transform-origin: 0 0;
   max-width: 1100px; padding: 34px 38px; border-radius: 14px;
   background: linear-gradient(135deg, #1d242d, #11151a);
-  border: 1px solid #d9b9788c; box-shadow: 0 40px 90px -40px #000000e6;
+  border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent); box-shadow: 0 40px 90px -40px #000000e6;
 }
 .drone-on .drone-canvas {
   display: block; position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none;
@@ -577,7 +578,7 @@ button { font: inherit; cursor: pointer; }
 .story-person b { display: block; font-size: .95rem; }
 .story-person span { color: var(--muted); font-size: .84rem; }
 .story.highlight {
-  background: linear-gradient(150deg, #2a2213, #11151a); border-color: rgba(217, 185, 120, .3); color: var(--ink);
+  background: linear-gradient(150deg, #2a2213, #11151a); border-color: color-mix(in srgb, var(--gold) 30%, transparent); color: var(--ink);
 }
 .story.highlight .big {
   font-family: var(--font-display); font-size: 3rem; font-weight: 800; color: var(--gold); line-height: 1; letter-spacing: -0.03em;
@@ -761,7 +762,7 @@ button { font: inherit; cursor: pointer; }
 .program[data-placeholder] { position: relative; overflow: hidden; }
 .program[data-placeholder]::after {
   content: ''; position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(105deg, transparent 35%, rgba(240, 217, 165, .09) 50%, transparent 65%);
+  background: linear-gradient(105deg, transparent 35%, color-mix(in srgb, var(--gold-2) 9%, transparent) 50%, transparent 65%);
   transform: translateX(-100%); animation: placeholder-sheen 3.2s ease-in-out infinite;
 }
 .program[data-placeholder]:nth-child(2)::after { animation-delay: .6s; }
@@ -876,7 +877,7 @@ button { font: inherit; cursor: pointer; }
 /* First-question highlight: a tint layer that fades out (opacity), not a background animation */
 .faq-item.highlight-question::before {
   content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: rgba(217, 185, 120, .12); opacity: 0;
+  background: color-mix(in srgb, var(--gold) 12%, transparent); opacity: 0;
   animation: highlight-question 3s ease-out both;
 }
 @keyframes highlight-question { 0%, 50% { opacity: 1; } 100% { opacity: 0; } }
@@ -1043,7 +1044,7 @@ button { font: inherit; cursor: pointer; }
 .btn-sweep .sweep-label { position: relative; z-index: 2; display: flex; align-items: center; padding: 0 22px; white-space: nowrap; }
 .btn-sweep .sweep-arrow {
   position: relative; z-index: 2; display: grid; place-items: center; aspect-ratio: 1; height: 100%;
-  background: rgba(217, 185, 120, .35); transition: background-color .3s, transform .3s;
+  background: color-mix(in srgb, var(--gold) 35%, transparent); transition: background-color .3s, transform .3s;
 }
 .btn-sweep:hover .sweep-arrow { background: rgba(0, 0, 0, .12); }
 .btn-sweep:hover .sweep-arrow { transform: translateX(2px); }
@@ -1160,7 +1161,7 @@ button { font: inherit; cursor: pointer; }
 .fx-ready[data-fx="curtain"] { position: relative; overflow-x: clip; }
 .fx-ready[data-fx="curtain"]::after {
   content: ''; position: absolute; top: 4%; bottom: 4%; left: 0; width: 100%; pointer-events: none;
-  background: linear-gradient(to left, var(--gold) 0 3px, rgba(217, 185, 120, .35) 3px, transparent 28px);
+  background: linear-gradient(to left, var(--gold) 0 3px, color-mix(in srgb, var(--gold) 35%, transparent) 3px, transparent 28px);
   transform: translateX(-100%); opacity: 0;
 }
 .fx-ready[data-fx="curtain"] .fx-i { opacity: 0; transform: translateX(-.25em);
@@ -1179,7 +1180,7 @@ button { font: inherit; cursor: pointer; }
 .fx-ready[data-fx="fill"] .fx-w { position: relative; }
 .fx-ready[data-fx="fill"] .fx-w::before {
   content: attr(data-t); position: absolute; left: 0; top: 0; pointer-events: none;
-  color: transparent; -webkit-text-stroke: 1px rgba(217, 185, 120, .8);
+  color: transparent; -webkit-text-stroke: 1px color-mix(in srgb, var(--gold) 80%, transparent);
   transition: opacity .45s ease; transition-delay: calc(150ms + min(calc(var(--wi) * 70ms), 420ms));
 }
 .fx-ready[data-fx="fill"] .fx-i { opacity: 0; transition: opacity .5s ease; transition-delay: min(calc(var(--wi) * 70ms), 420ms); }
@@ -1238,7 +1239,7 @@ button { font: inherit; cursor: pointer; }
 }
 
 /* "The way" polish: coloured glow behind the visual, accent-tinted cards */
-.way-visual { --way-glow: rgba(217, 185, 120, .16); isolation: isolate; }
+.way-visual { --way-glow: color-mix(in srgb, var(--gold) 16%, transparent); isolation: isolate; }
 .way-visual::before {
   content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background: radial-gradient(55% 50% at 50% 45%, var(--way-glow), transparent 70%);
@@ -1305,7 +1306,7 @@ button { font: inherit; cursor: pointer; }
   display: block; height: 6px; width: var(--w); margin-left: var(--x, 0); border-radius: 3px;
   background: linear-gradient(90deg, rgba(var(--acc), .85), rgba(var(--acc), .35));
 }
-.wa-line:nth-of-type(3) { background: linear-gradient(90deg, var(--gold), rgba(217, 185, 120, .35)); }
+.wa-line:nth-of-type(3) { background: linear-gradient(90deg, var(--gold), color-mix(in srgb, var(--gold) 35%, transparent)); }
 .wa-ship {
   position: absolute; right: 12px; bottom: 10px; font-size: .66rem; font-weight: 700; letter-spacing: .08em;
   color: var(--green); border: 1px solid rgba(131, 201, 154, .45); border-radius: 99px; padding: 2px 8px;
@@ -1397,7 +1398,7 @@ button { font: inherit; cursor: pointer; }
   animation: program-chosen 260ms cubic-bezier(.2, .8, .2, 1) forwards;
 }
 /* Lift + scale animate (compositor); the gold glow is set at once rather than animated */
-.program.is-chosen, .event.is-chosen { box-shadow: 0 30px 70px -30px rgba(217, 185, 120, .55), 0 0 0 1px rgba(217, 185, 120, .5); }
+.program.is-chosen, .event.is-chosen { box-shadow: 0 30px 70px -30px color-mix(in srgb, var(--gold) 55%, transparent), 0 0 0 1px color-mix(in srgb, var(--gold) 50%, transparent); }
 @keyframes program-chosen {
   to { translate: 0 -10px; scale: 1.04; }
 }
@@ -1470,7 +1471,7 @@ button { font: inherit; cursor: pointer; }
   content: ""; position: absolute; inset: -10% -4% 30%; z-index: -1; pointer-events: none;
   background:
     radial-gradient(ellipse 13% 30% at 16% 32%, #83a9d75c, #83a9d71a 45%, transparent 100%),
-    radial-gradient(ellipse 13% 30% at 84% 32%, #d9b97852, #d9b97817 45%, transparent 100%);
+    radial-gradient(ellipse 13% 30% at 84% 32%, color-mix(in srgb, var(--gold) 32%, transparent), color-mix(in srgb, var(--gold) 9%, transparent) 45%, transparent 100%);
 }
 /* Fade the bottom edge into the page */
 .facade-img {
@@ -1512,7 +1513,9 @@ button { font: inherit; cursor: pointer; }
    Green square in the bottom-right corner; clicking it opens the "Hey there" card above it,
    whose "Start chatting" button opens WhatsApp. */
 .wa-widget { position: fixed; right: 24px; bottom: 24px; z-index: 60; display: flex; flex-direction: column; align-items: flex-end; gap: 18px;
-  transition: bottom .45s cubic-bezier(.22, 1, .36, 1); }
+  transition: bottom .45s cubic-bezier(.22, 1, .36, 1);
+  pointer-events: none; } /* the closed card still takes up room: let clicks pass through to the page */
+.wa-float, .wa-widget.is-open .wa-card { pointer-events: auto; }
 /* program pages: sit above the bottom bar while it is showing */
 body:has(.dt-bar.dt-bar-custom.is-on) .wa-widget { bottom: 100px; }
 body:has(.dt-bar.is-on:not(.dt-bar-custom)) .wa-widget { bottom: 96px; }
@@ -1534,9 +1537,9 @@ body:has(.dt-bar.is-on:not(.dt-bar-custom)) .wa-widget { bottom: 96px; }
 /* gold gradient (the site's --g-gold) that sweeps across on hover */
 .wa-start { display: flex; align-items: stretch; height: 56px; color: #0b0e13; font-size: 1.1rem; font-weight: 600;
   background: var(--g-gold); background-size: 220% 100%; background-position: 100% 50%;
-  outline: 1px dashed #d9b97888; outline-offset: 3px; box-shadow: 0 10px 26px -12px #d9b978aa;
+  outline: 1px dashed color-mix(in srgb, var(--gold) 53%, transparent); outline-offset: 3px; box-shadow: 0 10px 26px -12px color-mix(in srgb, var(--gold) 67%, transparent);
   transition: background-position .6s cubic-bezier(.22, 1, .36, 1), box-shadow .3s; }
-.wa-start:hover { background-position: 0% 50%; box-shadow: 0 14px 30px -10px #d9b978cc; }
+.wa-start:hover { background-position: 0% 50%; box-shadow: 0 14px 30px -10px color-mix(in srgb, var(--gold) 80%, transparent); }
 .wa-start span { flex: 1; display: flex; align-items: center; padding: 0 24px; }
 .wa-start i { display: grid; place-items: center; width: 56px; background: #0b0e131f; border-left: 1px solid #0b0e1326; font-style: normal; font-size: 1.6rem; transition: background .2s; }
 .wa-start:hover i { background: #0b0e1333; }
@@ -1547,3 +1550,108 @@ body:has(.dt-bar.is-on:not(.dt-bar-custom)) .wa-widget { bottom: 96px; }
   body:has(.dt-bar.is-on) .wa-widget { bottom: 84px; }
 }
 @media (prefers-reduced-motion: reduce) { .wa-widget, .wa-card, .wa-float { transition: none; } }
+
+/* ---------- Menu panel (opened by the header menu button / ☰ on phones) ---------- */
+.nav-menu-btn { position: relative; }
+.mdr { position: fixed; inset: 0; z-index: 90; visibility: hidden; transition: visibility 0s .55s; }
+.mdr.is-open { visibility: visible; transition: none; }
+html.mdr-lock { overflow: hidden; }
+.mdr-backdrop { position: absolute; inset: 0; background: #000000a6; opacity: 0; transition: opacity .55s ease-out; }
+.mdr.is-open .mdr-backdrop { opacity: 1; }
+.mdr-panel {
+  position: absolute; top: 0; right: 0; bottom: 0; width: min(476px, 100%);
+  display: flex; flex-direction: column;
+  background: #07090c; border-left: 1px solid var(--line-strong);
+  transform: translateX(100%); transition: transform .55s cubic-bezier(.22, 1, .36, 1);
+}
+.mdr.is-open .mdr-panel { transform: none; }
+.mdr-head {
+  display: flex; align-items: center; gap: 16px; height: 88px; padding: 0 28px 0 32px; flex: none;
+  border-bottom: 1px solid var(--line-strong);
+}
+.mdr-title { font-family: var(--font-display); font-size: 2rem; font-weight: 600; letter-spacing: -0.03em; margin-right: auto; }
+.mdr-signup {
+  display: flex; align-items: stretch; height: 46px; color: #0b0e13; font-weight: 700;
+  background: var(--g-gold); background-size: 220% 100%; background-position: 100% 50%;
+  outline: 1px dashed color-mix(in srgb, var(--gold) 53%, transparent); outline-offset: 3px;
+  transition: background-position .6s cubic-bezier(.22, 1, .36, 1);
+}
+.mdr-signup:hover { background-position: 0% 50%; }
+.mdr-signup span { display: grid; place-items: center; padding: 0 26px; }
+.mdr-signup i { display: grid; place-items: center; width: 42px; font-style: normal; font-size: 1.5rem; background: #0b0e131f; border-left: 1px solid #0b0e1326; }
+.mdr-close { display: grid; place-items: center; width: 40px; height: 40px; background: none; border: 0; padding: 0; color: var(--ink); }
+.mdr-close svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2; transition: transform .3s; }
+.mdr-close:hover { color: var(--gold); }
+.mdr-close:hover svg { transform: rotate(90deg); }
+.mdr-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 40px 32px 48px; display: flex; flex-direction: column; gap: 44px; }
+.mdr-label { display: block; color: var(--muted); font-size: .85rem; margin-bottom: 14px; }
+.mdr-big { display: grid; gap: 10px; }
+.mdr-big a { display: inline-flex; align-items: baseline; gap: 10px; font-size: 1.45rem; font-weight: 500; line-height: 1.3; color: var(--ink); transition: color .2s; }
+.mdr-big a i { font-style: normal; font-size: .85em; color: var(--muted); transition: transform .25s, color .2s; }
+.mdr-big a:hover { color: var(--gold-2); }
+.mdr-big a:hover i { color: var(--gold); transform: translate(3px, -3px); }
+.mdr-mid { display: grid; gap: 8px; }
+.mdr-mid a { font-size: 1.1rem; color: var(--ink); transition: color .2s; }
+.mdr-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.mdr-small { display: grid; gap: 8px; }
+.mdr-small a, .mdr-mid a { color: #d6d3cc; transition: color .2s; }
+.mdr-small a:hover, .mdr-mid a:hover { color: var(--gold); }
+/* Links rise in one after another as the panel arrives */
+.mdr li { opacity: 0; transform: translateY(10px); transition: opacity .4s, transform .4s cubic-bezier(.22, 1, .36, 1); }
+.mdr.is-open li { opacity: 1; transform: none; transition-delay: calc(.18s + var(--i) * .04s); }
+@media (max-width: 520px) {
+  .mdr-head { height: 72px; padding: 0 16px 0 20px; gap: 10px; }
+  .mdr-title { font-size: 1.6rem; }
+  .mdr-signup span { padding: 0 16px; }
+  .mdr-body { padding: 28px 20px 40px; gap: 34px; }
+  .mdr-big a { font-size: 1.25rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mdr-panel, .mdr-backdrop, .mdr li { transition: none; }
+}
+
+/* ---------- Accent colour per program / workshop page ----------
+   main.js sets <html data-accent="<slug>"> on course.html and workshop.html.
+   The whole page reads its gold from these variables, so one block recolours a page.
+   AI-First Full Stack Developer keeps the house gold; unknown slugs keep gold too. */
+html[data-accent] { --gold-soft: color-mix(in srgb, var(--gold) 9%, transparent); }
+html[data-accent="ai-cloud-engineer"] {
+  --gold: #83b4e6; --gold-2: #c4dcf5; --gold-deep: #4f86c2; --gold-mid: #a3c8ee;
+  --g-gold: linear-gradient(110deg, #eaf4ff 0%, #a3c8ee 30%, #4f86c2 55%, #c4dcf5 80%, #eaf4ff 100%);
+}
+html[data-accent="ai-cyber-security-expert"] {
+  --gold: #7fd3a0; --gold-2: #c2ecd2; --gold-deep: #3f9a68; --gold-mid: #a5e0bc;
+  --g-gold: linear-gradient(110deg, #ecfbf1 0%, #a5e0bc 30%, #3f9a68 55%, #c2ecd2 80%, #ecfbf1 100%);
+}
+html[data-accent="ai-data-analyst"] {
+  --gold: #b8a4e6; --gold-2: #ddd2f6; --gold-deep: #7b63b8; --gold-mid: #cbbcf0;
+  --g-gold: linear-gradient(110deg, #f3eeff 0%, #cbbcf0 30%, #7b63b8 55%, #ddd2f6 80%, #f3eeff 100%);
+}
+html[data-accent="workshop-1"], .ws-card[data-accent="workshop-1"] {
+  --gold: #e8a0a8; --gold-2: #f6d0d4; --gold-deep: #b8606c; --gold-mid: #f0bcc2;
+  --g-gold: linear-gradient(110deg, #fff0f2 0%, #f0bcc2 30%, #b8606c 55%, #f6d0d4 80%, #fff0f2 100%);
+}
+html[data-accent="workshop-2"], .ws-card[data-accent="workshop-2"] {
+  --gold: #6fd0c4; --gold-2: #bdeee7; --gold-deep: #2f9a8e; --gold-mid: #98e0d6;
+  --g-gold: linear-gradient(110deg, #eafcf9 0%, #98e0d6 30%, #2f9a8e 55%, #bdeee7 80%, #eafcf9 100%);
+}
+html[data-accent="workshop-3"], .ws-card[data-accent="workshop-3"] {
+  --gold: #eba868; --gold-2: #f8d6b2; --gold-deep: #bf7530; --gold-mid: #f2c08e;
+  --g-gold: linear-gradient(110deg, #fff3e6 0%, #f2c08e 30%, #bf7530 55%, #f8d6b2 80%, #fff3e6 100%);
+}
+html[data-accent="workshop-4"], .ws-card[data-accent="workshop-4"] {
+  --gold: #9fb0ef; --gold-2: #d2dafa; --gold-deep: #5d70c4; --gold-mid: #bac7f5;
+  --g-gold: linear-gradient(110deg, #eef1ff 0%, #bac7f5 30%, #5d70c4 55%, #d2dafa 80%, #eef1ff 100%);
+}
+/* the workshop hero glow follows the page's accent too */
+html[data-accent] .cp-hero { --hero-glow: color-mix(in srgb, var(--gold) 15%, transparent); }
+html[data-accent] .wd-hero, html[data-accent] .wd-final, html[data-accent] .wd-bonus {
+  background: radial-gradient(120% 90% at 80% 10%, color-mix(in srgb, var(--gold-deep) 34%, #0b0e13), color-mix(in srgb, var(--gold-deep) 7%, #090b0e) 70%);
+}
+html[data-accent] .wd-ticket-head {
+  background: radial-gradient(120% 140% at 90% 0%, color-mix(in srgb, var(--gold-deep) 34%, #0b0e13), color-mix(in srgb, var(--gold-deep) 7%, #090b0e));
+}
+/* workshop cards on the listing pages wear the same colour as their page */
+.ws-card[data-accent] .ws-poster {
+  background: radial-gradient(120% 90% at 80% 10%, color-mix(in srgb, var(--gold-deep) 34%, #0b0e13), color-mix(in srgb, var(--gold-deep) 7%, #090b0e) 70%);
+}

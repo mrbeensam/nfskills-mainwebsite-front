@@ -28,7 +28,7 @@ body { font-variant-numeric: oldstyle-nums proportional-nums; }
 h1, h2, h3, h4 { font-feature-settings: "liga" 1, "dlig" 1; }
 /* Big stat numbers and countdowns keep lining figures so they stay crisp */
 .stat b, .program-top .weeks, .program-thumb .weeks { font-variant-numeric: lining-nums tabular-nums; }
-.section-head h2, .hero h1 { text-shadow: 0 1px 0 #00000080, 0 0 24px #d9b97814; }
+.section-head h2, .hero h1 { text-shadow: 0 1px 0 #00000080, 0 0 24px color-mix(in srgb, var(--gold) 8%, transparent); }
 
 /* Eyebrow labels get engraved rules either side: ── LABEL ── */
 .eyebrow { display: inline-flex; align-items: center; gap: .7em; }
@@ -59,7 +59,7 @@ h1, h2, h3, h4 { font-feature-settings: "liga" 1, "dlig" 1; }
 .founders-letter,
 .course-hero-card,
 .founder-photo {
-  outline: 1px solid #d9b97824; outline-offset: -7px;
+  outline: 1px solid color-mix(in srgb, var(--gold) 14%, transparent); outline-offset: -7px;
 }
 
 /* Double rules where the page is divided, like an old newspaper */
