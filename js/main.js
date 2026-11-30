@@ -315,7 +315,62 @@ function recordingRow(w) {
   </article>`;
 }
 
+/* ---------- WhatsApp chat button (bottom-right corner of every page) ---------- */
+// Put Nfskills' WhatsApp number here: country code + number, digits only (e.g. '919876543210').
+// While it is empty the button opens WhatsApp with the message ready but no contact chosen.
+const WHATSAPP_NUMBER = '';
+
+function whatsappLink() {
+  const onProgram = location.pathname.endsWith('course.html') && document.title.includes('|');
+  const program = onProgram ? document.title.split('|')[0].trim() : '';
+  const text = program
+    ? `Hey! I have some questions about the ${program} program by Nfskills.`
+    : 'Hey! I have some questions about the Nfskills programs.';
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+}
+
+function initWhatsApp() {
+  if (document.querySelector('.wa-widget')) return;
+  const wrap = document.createElement('div');
+  wrap.className = 'wa-widget';
+  wrap.innerHTML = `
+    <div class="wa-card" id="wa-card" role="dialog" aria-label="Chat with us on WhatsApp">
+      <button class="wa-close" type="button" aria-label="Close">&times;</button>
+      <p class="wa-title">Hey there <span aria-hidden="true">👋</span></p>
+      <p>Chat with us on WhatsApp if you have any queries about ${location.pathname.endsWith('course.html') ? 'the program' : 'our programs'}.</p>
+      <a class="wa-start" href="#" target="_blank" rel="noopener" data-wa-link><span>Start chatting</span><i aria-hidden="true">›</i></a>
+    </div>
+    <button class="wa-float" type="button" aria-label="Chat with us on WhatsApp" aria-expanded="false" aria-controls="wa-card">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16.04 3C8.86 3 3.04 8.8 3.04 15.96c0 2.29.6 4.52 1.74 6.49L3 29l6.73-1.76a13 13 0 0 0 6.3 1.6h.01c7.17 0 13-5.8 13-12.96C29.04 8.8 23.2 3 16.04 3Zm0 23.65h-.01a10.8 10.8 0 0 1-5.5-1.5l-.4-.23-4 1.04 1.07-3.88-.26-.4a10.7 10.7 0 0 1-1.65-5.72c0-5.95 4.85-10.79 10.81-10.79 5.96 0 10.8 4.84 10.8 10.8 0 5.94-4.85 10.68-10.86 10.68Zm5.93-8.03c-.33-.16-1.93-.95-2.23-1.06-.3-.11-.52-.16-.73.16-.22.33-.84 1.06-1.03 1.27-.19.22-.38.25-.7.08-.33-.16-1.38-.5-2.62-1.6-.97-.86-1.62-1.93-1.81-2.25-.19-.33-.02-.5.14-.66.15-.15.33-.38.49-.57.16-.19.22-.33.33-.54.11-.22.05-.41-.03-.57-.08-.16-.73-1.76-1-2.4-.27-.64-.54-.55-.73-.56h-.62c-.22 0-.57.08-.87.41-.3.33-1.14 1.11-1.14 2.7 0 1.6 1.17 3.14 1.33 3.36.16.22 2.3 3.5 5.56 4.9.78.34 1.39.54 1.86.69.78.25 1.49.21 2.05.13.63-.09 1.93-.79 2.2-1.55.27-.76.27-1.42.19-1.55-.08-.14-.3-.22-.62-.38Z"/></svg>
+    </button>`;
+  document.body.appendChild(wrap);
+
+  // The link is built when used, so on program pages it names the program once it has loaded
+  const refresh = () => wrap.querySelectorAll('[data-wa-link]').forEach((a) => { a.href = whatsappLink(); });
+  ['pointerenter', 'focusin', 'pointerdown'].forEach((ev) => wrap.addEventListener(ev, refresh));
+  refresh();
+
+  // Clicking the green button opens (or closes) the card; "Start chatting" opens WhatsApp
+  const float = wrap.querySelector('.wa-float');
+  const setOpen = (open) => {
+    wrap.classList.toggle('is-open', open);
+    float.setAttribute('aria-expanded', String(open));
+  };
+  float.addEventListener('click', () => {
+    const open = !wrap.classList.contains('is-open');
+    setOpen(open);
+    if (open) wrap.querySelector('.wa-start').focus({ preventScroll: true });
+  });
+  wrap.querySelector('.wa-close').addEventListener('click', () => { setOpen(false); float.focus(); });
+  wrap.querySelector('.wa-start').addEventListener('click', () => setOpen(false));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && wrap.classList.contains('is-open')) { setOpen(false); float.focus(); }
+  });
+  document.addEventListener('click', (e) => { if (!wrap.contains(e.target)) setOpen(false); });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
+  initWhatsApp();
   const year = document.querySelector('[data-year]');
   if (year) year.textContent = new Date().getFullYear();
   fillNavPrograms();

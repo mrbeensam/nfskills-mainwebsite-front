@@ -192,21 +192,55 @@ function mentorsSection(c) {
 }
 
 /* ---------- Tools ---------- */
-// Where the tool tiles settle, in % of the stage (kept clear of the centred heading)
-const TOOL_SPOTS = [[10, 12], [31, 11], [55, 10], [80, 12], [24, 26], [47, 22], [68, 20], [88, 33],
-  [13, 40], [90, 60], [8, 66], [42, 70], [24, 80], [58, 78], [74, 68], [86, 84]];
+// Official logos in assets/images/tools/, keyed by the tool name used in courses.json.
+// A tool covering two products ("HTML & CSS") lists one [name, file] per card.
+// A tool that is not listed here shows its initials instead.
+const TOOL_LOGOS = {
+  'HTML & CSS': [['HTML', 'html5.svg'], ['CSS', 'css3.svg']], 'Git & GitHub': [['Git', 'git.svg'], ['GitHub', 'github.svg']],
+  'JavaScript': 'javascript.svg', 'React': 'react.svg', 'Node.js': 'nodejs.svg', 'Express': 'express.svg', 'MongoDB': 'mongodb.svg',
+  'PostgreSQL': 'postgresql.svg', 'GitHub Copilot': 'githubcopilot.svg', 'Cursor': 'cursor.svg', 'OpenAI API': 'openai.svg',
+  'Vercel': 'vercel.svg', 'Linux': 'linux.svg', 'Bash': 'bash.svg', 'AWS': 'aws.svg', 'Docker': 'docker.svg',
+  'Kubernetes': 'kubernetes.svg', 'Terraform': 'terraform.svg', 'GitHub Actions': 'githubactions.svg', 'Prometheus': 'prometheus.svg',
+  'Grafana': 'grafana.svg', 'Python': 'python.svg', 'ChatGPT': 'chatgpt.svg', 'Kali Linux': 'kalilinux.svg', 'Wireshark': 'wireshark.svg',
+  'Nmap': 'nmap.png', 'Burp Suite': 'burpsuite.svg', 'Metasploit': 'metasploit.svg', 'Splunk': 'splunk.svg', 'Wazuh': 'wazuh.svg',
+  'MITRE ATT&CK': 'mitre.svg', 'OWASP ZAP': 'owaspzap.svg', 'Excel': 'excel.svg', 'Google Sheets': 'googlesheets.svg', 'SQL': 'sql.svg',
+  'MySQL': 'mysql.svg', 'pandas': 'pandas.svg', 'Jupyter': 'jupyter.svg', 'Power BI': 'powerbi.svg', 'Tableau': 'tableau.png',
+  'Microsoft Copilot': 'microsoftcopilot.svg',
+};
+// Logos that are wide wordmarks get a wider card so they stay readable
+const WIDE_LOGOS = new Set(['openai.svg', 'tableau.png', 'splunk.svg', 'wazuh.svg', 'mitre.svg']);
+// One card per product: [{ name, file }]
+const toolCards = (tools) => tools.flatMap((t) => {
+  const logo = TOOL_LOGOS[t];
+  if (Array.isArray(logo)) return logo.map(([name, file]) => ({ name, file }));
+  return [{ name: t, file: logo || '' }];
+});
+
+// Where the cards settle, as [x%, y%, size] inside the tools box. They form a top band,
+// two side columns and a bottom band; the heading's area (x 26–74%, y 30–70%) stays empty.
+// Listed in fill order, so programs with fewer tools still look evenly spread.
+const TOOL_SPOTS = [
+  [8, 12, 'l'], [34, 8, 'l'], [62, 10, 'l'], [90, 12, 'l'],
+  [15, 52, 'l'], [86, 50, 'l'],
+  [24, 90, 'l'], [56, 92, 'l'], [79, 86, 'm'],
+  [48, 22, 'm'], [6, 86, 'm'],
+  [22, 28, 's'], [76, 28, 's'], [94, 80, 's'], [40, 84, 's'], [76, 6, 's'],
+];
 
 function toolsSection(c) {
-  const tools = c.tools || [];
+  const cards = toolCards(c.tools || []);
   return `
-  <section class="pg-tools" id="toolkit" data-nav="Tools" data-tools style="--n:${tools.length}">
+  <section class="pg-tools" id="toolkit" data-nav="Tools" data-tools>
     <div class="pg-in pg-tools-stage">
       <div class="pg-tools-map" aria-hidden="true"></div>
-      ${tools.map((t, i) => {
-        const [x, y] = TOOL_SPOTS[i % TOOL_SPOTS.length];
-        return `<span class="pg-tool" style="left:${x}%;top:${y}%" data-dx="${x < 50 ? -1 : 1}" data-dy="${y < 50 ? -1 : 1}">
-          <b aria-hidden="true">${esc(initialsOf(t))}</b><small>${esc(t)}</small></span>`;
-      }).join('')}
+      <ul class="pg-tools-field" aria-label="Tools">
+        ${cards.map((t, i) => {
+          const [x, y, size] = TOOL_SPOTS[i % TOOL_SPOTS.length];
+          const mark = t.file ? `<img src="assets/images/tools/${t.file}" alt="" loading="lazy">` : esc(initialsOf(t.name));
+          return `<li class="pg-tool is-${size}${WIDE_LOGOS.has(t.file) ? ' is-wide' : ''}" style="left:${x}%;top:${y}%" data-dx="${x < 50 ? -1 : 1}" data-dy="${y < 50 ? -1 : 1}" title="${esc(t.name)}">
+            <b class="pg-tool-mark" aria-hidden="true">${mark}</b><span class="pg-tool-name">${esc(t.name)}</span></li>`;
+        }).join('')}
+      </ul>
       <div class="pg-tools-center"><h2 class="pg-h2">Tools you will build with</h2></div>
     </div>
   </section>`;

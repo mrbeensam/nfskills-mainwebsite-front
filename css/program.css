@@ -205,7 +205,10 @@
 
 /* ---------- Tools (scroll-driven) ---------- */
 .pg-tools { height: 260vh; border-bottom: 1px solid var(--pg-line); }
-.pg-tools-stage { position: sticky; top: 68px; height: calc(100vh - 68px); overflow: hidden; }
+/* sticks just below the header + section links bar (68px + 59px) */
+.pg-tools-stage { position: sticky; top: 127px; height: calc(100vh - 127px); overflow: hidden; }
+/* cards and heading share this box, kept clear of the bottom bar */
+.pg-tools-field, .pg-tools-center { position: absolute; inset: 44px 0 124px; margin: 0; padding: 0; list-style: none; }
 .pg-tools-map {
   position: absolute; inset: 0; opacity: .55;
   background-image: radial-gradient(#ffffff40 .9px, transparent 1.1px); background-size: 6px 6px;
@@ -214,15 +217,34 @@
   mask-image: radial-gradient(28% 32% at 22% 40%, #000, transparent 70%), radial-gradient(24% 30% at 50% 28%, #000, transparent 70%),
     radial-gradient(30% 34% at 76% 46%, #000, transparent 70%), radial-gradient(20% 26% at 40% 78%, #000, transparent 70%), radial-gradient(18% 22% at 86% 82%, #000, transparent 70%);
 }
-.pg-tools-center { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
-.pg-tools-center .pg-h2 { padding: 0 24px; font-size: clamp(1.8rem, 3vw, 2.6rem); }
+.pg-tools-center { display: grid; place-items: center; pointer-events: none; }
+.pg-tools-center .pg-h2 { padding: 0 24px; font-size: clamp(2rem, 3.4vw, 3rem); }
 .pg-tool {
-  position: absolute; display: grid; justify-items: center; gap: 8px; opacity: 0;
+  --s: 72px; position: absolute; opacity: 0;
   transform: translate(-50%, -50%) scale(.72); will-change: transform, opacity;
 }
-.pg-tool b { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 16px; font-size: 1.15rem; font-weight: 800;
-  background: linear-gradient(150deg, #262b33, #12151a); border: 1px solid #ffffff1f; color: var(--gold-2); box-shadow: 0 16px 30px -14px #000; }
-.pg-tool small { font-size: .8rem; color: #a3a6ac; white-space: nowrap; }
+.pg-tool.is-l { --s: 84px; }
+.pg-tool.is-m { --s: 68px; }
+.pg-tool.is-s { --s: 54px; }
+/* app-icon style card holding the tool's full official logo */
+.pg-tool-mark {
+  display: flex; align-items: center; justify-content: center; width: var(--s); height: var(--s); padding: calc(var(--s) * .17); border-radius: calc(var(--s) * .24);
+  font-size: calc(var(--s) * .26); font-weight: 800; color: #15171b;
+  background: linear-gradient(160deg, #ffffff, #e9e3d6); border: 1px solid #ffffff4d;
+  box-shadow: 0 18px 34px -14px #000, inset 0 -3px 0 #00000012, inset 0 1px 0 #fff;
+  transition: transform .3s cubic-bezier(.22, 1, .36, 1), box-shadow .3s;
+}
+.pg-tool-mark img { width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: contain; } /* always fits inside the card */
+.pg-tool.is-wide { --s: 72px; }
+.pg-tool.is-wide .pg-tool-mark { width: calc(var(--s) * 2); padding-inline: calc(var(--s) * .2); }
+.pg-tool:hover .pg-tool-mark { transform: translateY(-4px) scale(1.06); box-shadow: 0 24px 40px -14px #000, 0 0 0 1px #d9b97888; }
+/* the tool's name: shown on hover (and always on phones) */
+.pg-tool-name {
+  position: absolute; left: 50%; top: calc(100% + 8px); translate: -50% 4px; white-space: nowrap; pointer-events: none;
+  padding: 3px 9px; border-radius: 6px; background: #15171bee; border: 1px solid #ffffff1f; color: #e8e6e0; font-size: .78rem;
+  opacity: 0; transition: opacity .2s, translate .2s;
+}
+.pg-tool:hover .pg-tool-name { opacity: 1; translate: -50% 0; }
 
 /* ---------- Projects ---------- */
 .pg-h2-ruled { border-bottom: 1px solid var(--pg-line); padding-bottom: 40px; }
@@ -362,7 +384,9 @@
   .pg-tools { height: auto; }
   .pg-tools-stage { position: relative; top: 0; height: auto; display: flex; flex-wrap: wrap; justify-content: center; gap: 22px 18px; padding: 64px 20px; }
   .pg-tools-center { position: static; order: -1; width: 100%; margin-bottom: 16px; }
-  .pg-tool { position: static; opacity: 1; transform: none; }
+  .pg-tools-field { position: static; display: contents; }
+  .pg-tool { position: static; opacity: 1; transform: none; display: grid; justify-items: center; gap: 8px; --s: 64px; }
+  .pg-tool-name { position: static; translate: none; opacity: 1; background: none; border: 0; padding: 0; color: #a3a6ac; }
   .pg-proj-grid { grid-template-columns: 1fr; }
   .pg-proj { border-right: 0; border-bottom: 1px solid var(--pg-line); }
   .pg-career-grid { grid-template-columns: 1fr; }
