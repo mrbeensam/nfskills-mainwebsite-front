@@ -73,10 +73,10 @@
     <!-- Upcoming (placeholder cards: replaced by workshops from the API when available) -->
     <section class="section" id="upcoming" style="padding-top:16px">
       <div class="wrap">
-        <div class="section-head"><h2 data-fx="flip">Upcoming workshops</h2></div>
+        <div class="section-head ws-head"><div><span class="eyebrow">Upcoming</span><h2 data-fx="flip">Upcoming workshops</h2></div><div class="ws-filters" id="ws-filters" role="group" aria-label="Filter workshops" hidden></div></div>
         <div class="ws-grid" id="workshop-grid">
           <a class="ws-card coral" href="workshop.html?slug=workshop-1">
-            <div class="ws-poster"><span class="ws-poster-title">[Workshop 1 title]</span><span class="ws-badge">Free</span></div>
+            <div class="ws-poster"><span class="ws-poster-date"><b>[00]</b><span>[Mon]</span></span><span class="ws-poster-meta">[Workshop] · [Online / In person]</span><span class="ws-badge">Free</span></div>
             <div class="ws-card-body">
               <div class="ws-card-top"><span class="ws-tag">[Workshop]</span><span class="ws-register">Register now</span></div>
               <p class="ws-when">[Date, Day] | [Start time - End time]</p>
@@ -85,7 +85,7 @@
             </div>
           </a>
           <a class="ws-card indigo" href="workshop.html?slug=workshop-2">
-            <div class="ws-poster"><span class="ws-poster-title">[Workshop 2 title]</span><span class="ws-badge">Free</span></div>
+            <div class="ws-poster"><span class="ws-poster-date"><b>[00]</b><span>[Mon]</span></span><span class="ws-poster-meta">[Workshop] · [Online / In person]</span><span class="ws-badge">Free</span></div>
             <div class="ws-card-body">
               <div class="ws-card-top"><span class="ws-tag">[Workshop]</span><span class="ws-register">Register now</span></div>
               <p class="ws-when">[Date, Day] | [Start time - End time]</p>
@@ -94,7 +94,7 @@
             </div>
           </a>
           <a class="ws-card teal" href="workshop.html?slug=workshop-3">
-            <div class="ws-poster"><span class="ws-poster-title">[Workshop 3 title]</span><span class="ws-badge">Free</span></div>
+            <div class="ws-poster"><span class="ws-poster-date"><b>[00]</b><span>[Mon]</span></span><span class="ws-poster-meta">[Workshop] · [Online / In person]</span><span class="ws-badge">Free</span></div>
             <div class="ws-card-body">
               <div class="ws-card-top"><span class="ws-tag">[Workshop]</span><span class="ws-register">Register now</span></div>
               <p class="ws-when">[Date, Day] | [Start time - End time]</p>
@@ -103,7 +103,7 @@
             </div>
           </a>
           <a class="ws-card violet" href="workshop.html?slug=workshop-4">
-            <div class="ws-poster"><span class="ws-poster-title">[Workshop 4 title]</span><span class="ws-badge">Free</span></div>
+            <div class="ws-poster"><span class="ws-poster-date"><b>[00]</b><span>[Mon]</span></span><span class="ws-poster-meta">[Workshop] · [Online / In person]</span><span class="ws-badge">Free</span></div>
             <div class="ws-card-body">
               <div class="ws-card-top"><span class="ws-tag">[Workshop]</span><span class="ws-register">Register now</span></div>
               <p class="ws-when">[Date, Day] | [Start time - End time]</p>
@@ -118,7 +118,7 @@
     <!-- Past workshops library (placeholder rows until workshops are marked "past" in workshops.json) -->
     <section class="section" id="past-workshops" style="padding-top:0">
       <div class="wrap">
-        <div class="section-head"><h2 data-fx="cascade">Watch our library of past workshops for free</h2></div>
+        <div class="section-head"><span class="eyebrow">Library</span><h2 data-fx="cascade">Watch our library of past workshops for free</h2></div>
         <div class="ws-recs" id="recordings">
           <article class="ws-rec">
             <span class="ws-rec-photo" aria-hidden="true">P1</span>

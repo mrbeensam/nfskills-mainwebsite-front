@@ -82,6 +82,7 @@ function initNav() {
 
 /* ---------- Countdowns: <span data-countdown="ISO date"> ---------- */
 function tickCountdowns() {
+  if (document.hidden) return; // hidden tab: skip the DOM work; refreshed on visibilitychange
   document.querySelectorAll('[data-countdown]').forEach((el) => {
     const diff = new Date(el.dataset.countdown) - Date.now();
     if (Number.isNaN(diff)) return;
@@ -266,18 +267,34 @@ function speakerAvatar(s, cls = 'ws-avatar') {
 }
 
 // Upcoming workshop card: the whole card opens the workshop page.
-// Optional field `thumbnail` (image URL) replaces the coloured poster.
+// Optional field `thumbnail` (image URL) replaces the coloured poster; without one the
+// poster shows the date and format so the title is not repeated.
+function workshopWhenChip(iso) {
+  const d = iso ? new Date(iso) : null;
+  if (!d || Number.isNaN(d.getTime())) return "";
+  const days = Math.round((new Date(d).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / 86400000);
+  if (days < 0) return "";
+  const label = days === 0 ? "Today" : days === 1 ? "Tomorrow" : days <= 14 ? `In ${days} days` : "";
+  return label ? `<span class="ws-soon">${label}</span>` : "";
+}
+
 function workshopCard(w) {
   const href = `workshop.html?slug=${encodeURIComponent(w.slug)}`;
-  return `<a class="ws-card ${esc(w.accent)}" href="${href}">
+  const d = w.date ? new Date(w.date) : null;
+  const ok = d && !Number.isNaN(d.getTime());
+  return `<a class="ws-card ${esc(w.accent)}" href="${href}" data-category="${esc(w.category || "")}">
     <div class="ws-poster">
-      ${w.thumbnail ? `<img src="${esc(w.thumbnail)}" alt="" loading="lazy">` : `<span class="ws-poster-title">${esc(w.title)}</span>`}
-      ${w.price ? `<span class="ws-badge">${esc(w.price)}</span>` : ''}
+      ${w.thumbnail ? `<img src="${esc(w.thumbnail)}" alt="" loading="lazy">` : `
+        <span class="ws-poster-date"><b>${ok ? d.getDate() : "[00]"}</b><span>${ok ? esc(d.toLocaleDateString("en-IN", { month: "short" })) : "[Mon]"}</span></span>
+        <span class="ws-poster-meta">${esc(w.type)} · ${esc(w.mode)}</span>`}
+      ${w.price ? `<span class="ws-badge">${esc(w.price)}</span>` : ""}
+      ${workshopWhenChip(w.date)}
     </div>
     <div class="ws-card-body">
-      <div class="ws-card-top"><span class="ws-tag">${esc(w.type)}</span><span class="ws-register">Register now</span></div>
-      <p class="ws-when">${esc(workshopDate(w.date))} | ${esc(w.time)}</p>
+      <div class="ws-card-top"><span class="ws-tag">${esc(w.category || w.type)}</span><span class="ws-register">Register now <span aria-hidden="true">→</span></span></div>
       <h3>${esc(w.title)}</h3>
+      <p class="ws-when">${esc(workshopDate(w.date))} · ${esc(w.time)}</p>
+      ${w.summary ? `<p class="ws-summary">${esc(w.summary)}</p>` : ""}
       <div class="ws-speaker">${speakerAvatar(w.speaker)}<div><b>${esc(w.speaker?.name)}</b><span>${esc(w.speaker?.role)}</span></div></div>
     </div>
   </a>`;
@@ -307,4 +324,5 @@ document.addEventListener('DOMContentLoaded', () => {
   initLeadForms();
   tickCountdowns();
   setInterval(tickCountdowns, 1000);
+  document.addEventListener('visibilitychange', tickCountdowns);
 });

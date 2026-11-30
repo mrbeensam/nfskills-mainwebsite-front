@@ -35,7 +35,8 @@
     var finished = false;
     function done(e) {
       if (finished) return;
-      if (e && e.target !== el) return;
+      // The panel's own close animation, or the FAQ answer's fade-out inside it.
+      if (e && e.target !== el && e.animationName !== 'faq-out') return;
       if (el.dataset.state === 'open') return; // reopened in the meantime
       finished = true;
       el.removeEventListener('animationend', done);
@@ -62,18 +63,34 @@
     return { ctx: ctx, w: w, h: h };
   }
 
-  // Run draw(now) every frame, but only while the canvas is on screen.
-  function animateCanvas(canvas, draw) {
-    var visible = true;
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function (entries) { visible = entries[0].isIntersecting; }).observe(canvas);
+  // Run draw(now) every frame, only while the canvas is on screen: the rAF loop is cancelled
+  // when it leaves the viewport and restarted when it returns. opts.fps caps the rate.
+  // Reduced motion: one still frame, redrawn after resizes.
+  function animateCanvas(canvas, draw, opts) {
+    var gap = opts && opts.fps ? 1000 / opts.fps - 2 : 0;
+    if (reduce) {
+      var still = function () { draw(performance.now()); }, t = 0;
+      still();
+      window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(still, 150); });
+      return;
     }
-    if (reduce) { draw(performance.now()); return; }
+    var raf = 0, visible = false, last = 0;
     function frame(now) {
-      if (visible) draw(now);
-      requestAnimationFrame(frame);
+      raf = 0;
+      if (!visible) return;
+      if (!gap || now - last >= gap) { last = now; draw(now); }
+      raf = requestAnimationFrame(frame);
     }
-    requestAnimationFrame(frame);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        visible = entries[entries.length - 1].isIntersecting;
+        if (visible && !raf) raf = requestAnimationFrame(frame);
+        else if (!visible && raf) { cancelAnimationFrame(raf); raf = 0; }
+      }).observe(canvas);
+    } else {
+      visible = true;
+      raf = requestAnimationFrame(frame);
+    }
   }
 
   /* =====================================================================
@@ -95,13 +112,20 @@
     var path = $('.splash-path', splash);
     if (path) path.classList.add('at-trace');
 
+    // ~0.9s, skippable with any key/click/wheel/touch; resolves as the panels start leaving.
     return new Promise(function (resolve) {
-      setTimeout(function () { splash.classList.add('is-leaving'); }, 800);
-      setTimeout(function () {
-        splash.remove();
-        html.classList.remove('is-splashing');
+      var SKIP = ['keydown', 'pointerdown', 'wheel', 'touchstart'];
+      var left = false, leaveT = setTimeout(leave, 550);
+      function leave() {
+        if (left) return;
+        left = true;
+        clearTimeout(leaveT);
+        SKIP.forEach(function (ev) { window.removeEventListener(ev, leave); });
+        splash.classList.add('is-leaving');
         resolve();
-      }, 1500);
+        setTimeout(function () { splash.remove(); html.classList.remove('is-splashing'); }, 360);
+      }
+      SKIP.forEach(function (ev) { window.addEventListener(ev, leave, { passive: true, once: true }); });
     });
   }
 
@@ -260,7 +284,7 @@
     var ready = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
     var settled = false;
     function settle() { if (settled) return; settled = true; finish(); }
-    setTimeout(settle, 4000); // never leave the headline hidden
+    setTimeout(settle, 2500); // never leave the headline hidden
 
     ready.then(function () {
       if (settled) return;
@@ -298,14 +322,14 @@
             var r = reach * (0.6 + Math.random() * 0.6);
             particles.push({
               sx: cx + Math.cos(a) * r, sy: cy + Math.sin(a) * r,
-              tx: x, ty: y, delay: Math.random() * 700
+              tx: x, ty: y, delay: Math.random() * 200
             });
           }
         }
       }
 
-      var DUR = 1400;
-      var start = performance.now() + 150;
+      var DUR = 600; // + ≤200ms stagger = 800ms build
+      var start = performance.now() + 60;
       ctx.fillStyle = '#f0d9a5';
 
       function frame(now) {
@@ -326,7 +350,7 @@
         } else {
           canvas.classList.add('is-done');
           wrap.classList.add('is-ready');
-          setTimeout(function () { ctx.clearRect(0, 0, W, H); settle(); }, 450);
+          setTimeout(function () { ctx.clearRect(0, 0, W, H); settle(); }, 300);
         }
       }
       requestAnimationFrame(frame);
@@ -421,7 +445,7 @@
              Math.max(w, h) * 0.55, 'rgba(217,185,120,0.9)', w, h);
         blob(ctx, w * (0.5 + 0.30 * Math.cos(t * 0.35 + 1.7)), h * (0.5 + 0.30 * Math.sin(t * 0.5 + 0.8)),
              Math.max(w, h) * 0.45, 'rgba(240,217,165,0.6)', w, h);
-      });
+      }, { fps: 30 });
     });
   }
 
@@ -453,7 +477,7 @@
     var list = $('[data-way]');
     if (!list) return;
     var steps = $$('.way-step', list);
-    var MS = 4500, idx = 0, timer = null, paused = false;
+    var MS = 4500, idx = 0, timer = null, paused = false, offscreen = false;
     list.style.setProperty('--way-ms', MS + 'ms');
 
     function activate(i) {
@@ -466,7 +490,7 @@
     }
     function schedule() {
       clearTimeout(timer);
-      if (reduce || paused) return;
+      if (reduce || paused || offscreen) return;
       timer = setTimeout(function () {
         activate((idx + 1) % steps.length);
         schedule();
@@ -481,7 +505,22 @@
     });
     list.addEventListener('mouseenter', function () { paused = true; clearTimeout(timer); });
     list.addEventListener('mouseleave', function () { paused = false; schedule(); });
-    schedule();
+    // Keyboard users get the same pause while focus is inside the steps.
+    list.addEventListener('focusin', function () { paused = true; clearTimeout(timer); });
+    list.addEventListener('focusout', function () { paused = false; schedule(); });
+    // Don't auto-advance (or run the CSS progress bar) while the steps are off screen.
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        offscreen = !entries[entries.length - 1].isIntersecting;
+        if (offscreen) {
+          clearTimeout(timer);
+          // Drop the active class so the CSS progress bar stops, and restarts in sync on return.
+          steps.forEach(function (s) { s.classList.remove('is-active'); });
+        } else { activate(idx); schedule(); }
+      }).observe(list);
+    } else {
+      schedule();
+    }
   }
 
   /* =====================================================================
@@ -548,17 +587,12 @@
     $$('.faq-q').forEach(function (btn) {
       var panel = document.getElementById(btn.getAttribute('aria-controls'));
       if (!panel) return;
+      // No height animation (and no scrollHeight read): the panel toggles at once and its
+      // content fades/slides in with opacity + transform (css: .faq-a .faq-inner).
       btn.addEventListener('click', function () {
         var isOpen = btn.getAttribute('aria-expanded') === 'true';
         btn.setAttribute('aria-expanded', String(!isOpen));
-        if (isOpen) {
-          panel.style.setProperty('--content-height', panel.scrollHeight + 'px');
-          closePanel(panel);
-        } else {
-          panel.hidden = false;
-          panel.style.setProperty('--content-height', panel.scrollHeight + 'px');
-          openPanel(panel);
-        }
+        if (isOpen) closePanel(panel); else openPanel(panel);
       });
     });
   }

@@ -9,14 +9,37 @@
 
   var html = document.documentElement;
   var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  // Low-power devices (few cores, little memory, data saver, touch-first) get decorative
+  // canvases capped at 30fps so the main thread stays free for scrolling and input.
+  var lowPower = (function () {
+    var n = navigator, c = n.connection || {};
+    return (n.hardwareConcurrency && n.hardwareConcurrency <= 4) || (n.deviceMemory && n.deviceMemory <= 4) ||
+      !!c.saveData || !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  })();
   var KEY = 'nfs:anim-splash-seen';
   // Lets CSS hide scroll-triggered particle headings only when this script is running.
   if (!reduce) html.classList.add('particles-on');
 
   function $(sel, root) { return (root || document).querySelector(sel); }
   function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function debounce(fn, ms) {
+    var t = 0;
+    return function () { clearTimeout(t); t = setTimeout(fn, ms); };
+  }
+  // Coalesce high-rate events (pointermove) into at most one handler call per frame.
+  function perFrame(fn) {
+    var queued = false, last = null;
+    return function (e) {
+      last = e;
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(function () { queued = false; fn(last); });
+    };
+  }
 
-  /* ---------- Intro splash (once per browser) ---------- */
+  /* ---------- Intro splash (once per browser) ----------
+     Short (~0.9s), skippable with any key, click, wheel or touch, and the promise resolves as
+     the panels start to leave so the hero headline builds while they wipe away. */
   function playSplash() {
     var splash = $('#at-splash');
     if (!splash) return Promise.resolve();
@@ -28,8 +51,19 @@
     }
     try { localStorage.setItem(KEY, '1'); } catch (e) { /* storage blocked */ }
     return new Promise(function (resolve) {
-      setTimeout(function () { splash.classList.add('is-leaving'); }, 800);
-      setTimeout(function () { splash.remove(); resolve(); }, 1500);
+      var SKIP = ['keydown', 'pointerdown', 'wheel', 'touchstart'];
+      var leaveT = setTimeout(leave, 550);
+      var left = false;
+      function leave() {
+        if (left) return;
+        left = true;
+        clearTimeout(leaveT);
+        SKIP.forEach(function (ev) { window.removeEventListener(ev, leave); });
+        splash.classList.add('is-leaving');
+        resolve();
+        setTimeout(function () { splash.remove(); }, 360);
+      }
+      SKIP.forEach(function (ev) { window.addEventListener(ev, leave, { passive: true, once: true }); });
     });
   }
 
@@ -65,7 +99,7 @@
 
     var settled = false;
     function settle() { if (settled) return; settled = true; finish(); }
-    if (!scrub) setTimeout(settle, 4000); // never leave the headline hidden
+    if (!scrub) setTimeout(settle, 2500); // never leave the headline hidden
     else {
       // While scrubbing, the heading is shown only once fully assembled.
       wrap.classList.remove('is-ready');
@@ -175,13 +209,13 @@
             sx: ox + Math.cos(ja) * j, sy: oy + Math.sin(ja) * j,
             cx: x2 + Math.cos(ang) * fling, cy: y + Math.sin(ang) * fling - 30 * Math.random(),
             tx: x2, ty: y,
-            delay: (d / maxD) * 180 + Math.random() * 110,
+            delay: (d / maxD) * 110 + Math.random() * 70,
             color: 'rgb(' + data[idx] + ',' + data[idx + 1] + ',' + data[idx + 2] + ')'
           });
         }
       }
 
-      var DUR = 1130, TOTAL = DUR + 290; // 80ms lead-in + 1420ms = 1.5s total
+      var DUR = 620, TOTAL = DUR + 180; // 800ms build: the longest particle delay (180ms) + its flight
       var FILL_FROM = DUR * 0.55, FILL_TO = TOTAL; // dust dissolves into solid text
 
       // Draw the animation as it looks `el` ms after it starts (-80 … TOTAL).
@@ -293,8 +327,12 @@
          data-fx="curtain" a gold edge wipes the heading into view
          data-fx="bloom"  words grow out from the centre
          data-fx="fill"   outlined letters fill with colour
+     Every effect animates only transform and opacity (see the "Heading reveals" CSS).
      The heading text stays readable to screen readers via aria-label. */
-  var FX_SPLIT = { rise: 'words', flip: 'words', underline: 'words', bloom: 'words', focus: 'chars', cascade: 'chars' };
+  var FX_SPLIT = {
+    rise: 'words', flip: 'words', underline: 'words', bloom: 'words', curtain: 'words', fill: 'words',
+    focus: 'chars', cascade: 'chars', track: 'chars'
+  };
   function escHtml(t) { return t.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function prepareFx(el) {
     var mode = FX_SPLIT[el.getAttribute('data-fx')];
@@ -304,10 +342,15 @@
       var mid = (words.length - 1) / 2, ci = 0;
       el.setAttribute('aria-label', text);
       el.innerHTML = words.map(function (w, wi) {
+        var chars = w.split(''), cmid = (chars.length - 1) / 2;
+        // --ci: running letter index (stagger) · --cd: offset from the word's centre (track spread)
         var inner = mode === 'chars'
-          ? w.split('').map(function (ch) { return '<span class="fx-c" style="--ci:' + (ci++) + '">' + escHtml(ch) + '</span>'; }).join('')
+          ? chars.map(function (ch, k) {
+              return '<span class="fx-c" style="--ci:' + (ci++) + ';--cd:' + (k - cmid).toFixed(1) + '">' + escHtml(ch) + '</span>';
+            }).join('')
           : escHtml(w);
-        return '<span class="fx-w" aria-hidden="true" style="--wi:' + wi + ';--wd:' + Math.abs(wi - mid).toFixed(1) + '"><span class="fx-i">' + inner + '</span></span>';
+        // data-t: the word again, for effects that layer a copy of it (fill's outline)
+        return '<span class="fx-w" aria-hidden="true" data-t="' + escHtml(w) + '" style="--wi:' + wi + ';--wd:' + Math.abs(wi - mid).toFixed(1) + '"><span class="fx-i">' + inner + '</span></span>';
       }).join(' ');
     }
     el.classList.add('fx-ready');
@@ -331,9 +374,8 @@
     var seen = typeof WeakSet === 'function' ? new WeakSet() : null;
     var io = null;
     if (!reduce && 'IntersectionObserver' in window) {
-      // Hidden elements are clipped (clip-path), and Chrome counts the target's own
-      // clip when computing intersectionRatio, so a ratio threshold would never be
-      // reached. Use threshold 0 and decide from the element's box position instead.
+      // Threshold 0, deciding from the element's box position: robust for tall elements
+      // and for any hidden state that clips the target. Each element plays once.
       io = new IntersectionObserver(function (entries) {
         entries.forEach(function (entry) {
           var box = entry.boundingClientRect;
@@ -371,7 +413,11 @@
   function header() {
     var h = $('[data-header]');
     if (!h) return;
-    function onScroll() { h.classList.toggle('is-scrolled', window.scrollY > 8); }
+    var on = null;
+    function onScroll() {
+      var next = window.scrollY > 8;
+      if (next !== on) { on = next; h.classList.toggle('is-scrolled', next); } // write only on change
+    }
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
   }
@@ -390,17 +436,37 @@
     return { ctx: ctx, w: w, h: h };
   }
 
-  function animateCanvas(canvas, draw) {
-    var visible = true;
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function (entries) { visible = entries[0].isIntersecting; }).observe(canvas);
+  // The frame loop only exists while the canvas is on screen: it is cancelled when the canvas
+  // leaves the viewport (or is display:none) and restarted when it returns. Browsers already
+  // suspend rAF in background tabs. opts.fps caps the redraw rate (decorative canvases).
+  // Reduced motion: one still frame, redrawn after resizes.
+  function animateCanvas(canvas, draw, opts) {
+    var fps = opts && opts.fps;
+    var gap = fps ? 1000 / fps - 2 : 0;
+    if (reduce) {
+      var still = function () { draw(performance.now()); };
+      still();
+      window.addEventListener('resize', debounce(still, 150));
+      return;
     }
-    if (reduce) { draw(performance.now()); return; }
+    var raf = 0, visible = false, last = 0;
     function frame(now) {
-      if (visible) draw(now);
-      requestAnimationFrame(frame);
+      raf = 0;
+      if (!visible) return;
+      if (!gap || now - last >= gap) { last = now; draw(now); }
+      raf = requestAnimationFrame(frame);
     }
-    requestAnimationFrame(frame);
+    function start() { if (!raf) raf = requestAnimationFrame(frame); }
+    function stop() { if (raf) { cancelAnimationFrame(raf); raf = 0; } }
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        visible = entries[entries.length - 1].isIntersecting;
+        if (visible) start(); else stop();
+      }).observe(canvas);
+    } else {
+      visible = true;
+      start();
+    }
   }
 
   /* ---------- Hero background: a turning brass astrolabe ----------
@@ -416,11 +482,11 @@
     if (!canvas || !canvas.getContext) return;
     var hero = canvas.closest('.hero') || canvas.parentNode;
     var mouse = { x: 0, y: 0 }, lean = { x: 0, y: 0 };
-    hero.addEventListener('pointermove', function (e) {
+    if (!reduce) hero.addEventListener('pointermove', perFrame(function (e) {
       var r = hero.getBoundingClientRect();
       mouse.x = (e.clientX - r.left) / r.width * 2 - 1;
       mouse.y = (e.clientY - r.top) / Math.max(1, Math.min(r.height, window.innerHeight)) * 2 - 1;
-    }, { passive: true });
+    }), { passive: true });
     hero.addEventListener('pointerleave', function () { mouse.x = mouse.y = 0; });
 
     var STARS = [];
@@ -559,7 +625,7 @@
       ctx.restore();
 
       ctx.restore();
-    });
+    }, { fps: lowPower ? 30 : 0 });
   }
 
   /* ---------- Stat cards: slow aurora glow ---------- */
@@ -576,7 +642,7 @@
              Math.max(w, h) * 0.55, 'rgba(217,185,120,0.9)', w, h);
         blob(ctx, w * (0.5 + 0.30 * Math.cos(t * 0.35 + 1.7)), h * (0.5 + 0.30 * Math.sin(t * 0.5 + 0.8)),
              Math.max(w, h) * 0.45, 'rgba(131,169,215,0.6)', w, h);
-      });
+      }, { fps: 30 }); // slow drift: 30fps is indistinguishable and halves the cost
     });
   }
   function blob(ctx, x, y, r, color, w, h) {
@@ -587,7 +653,9 @@
     ctx.fillRect(0, 0, w, h);
   }
 
-  /* ---------- FAQ accordion with collapse animation ---------- */
+  /* ---------- FAQ accordion ----------
+     The panel opens/closes at once (no height animation, so no per-frame layout); its inner
+     content fades and slides 6px (opacity + transform, ~200ms). Closing waits for the fade. */
   function accordion() {
     $$('.faq-q').forEach(function (btn) {
       var panel = document.getElementById(btn.getAttribute('aria-controls'));
@@ -595,7 +663,6 @@
       btn.addEventListener('click', function () {
         var isOpen = btn.getAttribute('aria-expanded') === 'true';
         btn.setAttribute('aria-expanded', String(!isOpen));
-        panel.style.setProperty('--content-height', panel.scrollHeight + 'px');
         if (isOpen) {
           close(panel);
         } else {
@@ -606,17 +673,18 @@
     });
     function close(el) {
       el.dataset.state = 'closed';
+      if (reduce) { el.hidden = true; delete el.dataset.state; return; }
       var done = false;
       function finish(e) {
-        if (done || (e && e.target !== el)) return;
+        if (done || (e && !el.contains(e.target))) return;
+        if (el.dataset.state !== 'closed') return; // reopened meanwhile
         done = true;
         el.hidden = true;
         delete el.dataset.state;
         el.removeEventListener('animationend', finish);
       }
       el.addEventListener('animationend', finish);
-      setTimeout(finish, 400);
-      if (reduce) finish();
+      setTimeout(finish, 260);
     }
   }
 
@@ -631,7 +699,8 @@
       card.classList.remove('is-tilting');
     }
     // Delegated so cards rendered later (mentors, backers, programs) work too.
-    document.addEventListener('pointermove', function (e) {
+    // One read (rect) then writes, at most once per frame.
+    document.addEventListener('pointermove', perFrame(function (e) {
       var card = e.target.closest && e.target.closest(TILT);
       if (current && current !== card) { reset(current); current = null; }
       if (!card) return;
@@ -643,8 +712,33 @@
       card.style.setProperty('--mx', (x * 100).toFixed(1) + '%');
       card.style.setProperty('--my', (y * 100).toFixed(1) + '%');
       card.classList.add('is-tilting');
-    }, { passive: true });
+    }), { passive: true });
     document.addEventListener('pointerleave', function () { if (current) { reset(current); current = null; } });
+  }
+
+  /* ---------- "The way": shared scroll progress ----------
+     How far each card has slid into its sticky position (0..1). The sticky offsets and card
+     heights are measured once (and again after a resize), so a frame only reads each card's
+     rect. Results are memoised per rAF timestamp: stackWay and wayVisual share one read per
+     frame instead of interleaving reads with each other's style writes. */
+  var wayM = { cards: null, tops: null, hs: null, stamp: -1, prog: null };
+  window.addEventListener('resize', function () { wayM.tops = null; });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { wayM.tops = null; });
+  function wayProgress(cards, now) {
+    if (wayM.cards !== cards || !wayM.tops) {
+      wayM.cards = cards;
+      wayM.tops = cards.map(function (c) { return parseFloat(getComputedStyle(c).top) || 0; });
+      wayM.hs = cards.map(function (c) { return c.offsetHeight || 1; });
+      wayM.stamp = -1;
+    }
+    if (now !== wayM.stamp) {
+      wayM.stamp = now;
+      wayM.prog = cards.map(function (c, i) {
+        var dist = c.getBoundingClientRect().top - wayM.tops[i];
+        return Math.max(0, Math.min(1, 1 - dist / (wayM.hs[i] * 0.9)));
+      });
+    }
+    return wayM.prog;
   }
 
   /* ---------- "The way": cards stack like a deck while scrolling ---------- */
@@ -654,21 +748,19 @@
     var cards = $$('li', list);
     if (cards.length < 2) return;
     list.classList.add('is-stacking');
+    wayM.tops = null; // sticky offsets only exist once .is-stacking applies
     var ticking = false;
-    function update() {
+    function update(now) {
       ticking = false;
       if (!list.classList.contains('is-stacking')) return;
-      // How far each card has slid into its stuck position (0..1).
-      var prog = cards.map(function (c) {
-        var top = parseFloat(getComputedStyle(c).top) || 0;
-        var dist = c.getBoundingClientRect().top - top;
-        return Math.max(0, Math.min(1, 1 - dist / (c.offsetHeight * 0.9)));
-      });
+      // Reads first …
+      var prog = wayProgress(cards, now);
+      var box = list.getBoundingClientRect();
+      var onScreen = box.bottom > 0 && box.top < (window.innerHeight || 0);
       // The active card is the newest one that has slid into place; its little animation plays.
       var active = 0;
       for (var k = 0; k < cards.length; k++) if (prog[k] > 0.6) active = k;
-      var box = list.getBoundingClientRect();
-      var onScreen = box.bottom > 0 && box.top < (window.innerHeight || 0);
+      // … then writes (transform-only: --depth feeds scale()).
       cards.forEach(function (c, i) {
         var depth = 0;
         for (var j = i + 1; j < cards.length; j++) depth += prog[j];
@@ -679,7 +771,7 @@
     function request() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
     window.addEventListener('scroll', request, { passive: true });
     window.addEventListener('resize', request);
-    update();
+    update(performance.now());
   }
 
   /* ---------- "The way" visual: a generated halftone "video" beside the card deck ----------
@@ -1054,18 +1146,12 @@
     var CLOUD_TONES = ['70,62,48', '96,84,62', '120,104,74', '140,122,86'];
 
     // Scroll position → g in 0..3 (how far each card has slid into the stack).
-    function progress() {
-      var sum = 0;
-      cards.forEach(function (c) {
-        var top = parseFloat(getComputedStyle(c).top) || 104;
-        var dist = c.getBoundingClientRect().top - top;
-        sum += clamp(1 - dist / (c.offsetHeight * 0.9));
-      });
-      return sum;
+    function progress(now) {
+      return wayProgress(cards, now).reduce(function (a, b) { return a + b; }, 0);
     }
     var shown = -1;
     function draw(now, force) {
-      var g = reduce ? 1 : progress();
+      var g = reduce ? 1 : progress(now);
       // Idle shimmer at ~30fps; redraw immediately when the scroll position changes.
       if (!force && g === lastG && now - lastDraw < 33) return;
       lastDraw = now; lastG = g;
@@ -1088,15 +1174,29 @@
     }
 
     fit();
-    window.addEventListener('resize', function () { fit(); draw(performance.now(), true); });
+    window.addEventListener('resize', debounce(function () {
+      if (!box.clientWidth) return; // hidden on narrow screens
+      fit(); draw(performance.now(), true);
+    }, 150));
     if (reduce) { draw(0, true); return; }
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function (es) { visible = es[0].isIntersecting; }).observe(box);
+    // Loop only while the panel is on screen. A display:none panel (≤900px) never intersects,
+    // so phones never start it.
+    var raf = 0;
+    function loop(now) {
+      raf = 0;
+      if (!visible) return;
+      draw(now, false);
+      raf = requestAnimationFrame(loop);
     }
-    (function loop(now) {
-      if (visible && box.offsetParent !== null) draw(now, false);
-      requestAnimationFrame(loop);
-    })(performance.now());
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) {
+        visible = es[es.length - 1].isIntersecting;
+        if (visible && !raf) { fit(); raf = requestAnimationFrame(loop); }
+        else if (!visible && raf) { cancelAnimationFrame(raf); raf = 0; }
+      }).observe(box);
+    } else {
+      raf = requestAnimationFrame(loop);
+    }
   }
 
   /* ---------- Program cards rise from below, one after another, as you scroll ---------- */
@@ -1117,31 +1217,40 @@
        1. The heading scrolls up to the middle of the screen and stops there.
        2. While it is held, the cards slide up from below the screen, one after another.
        3. Once they sit just under the heading, the pin releases and both scroll on together. */
-    function updatePinned() {
+    // Layout-dependent numbers, measured only on init, resize, mode change or new cards
+    // (never per scroll frame). Cards move by transform (--rise), which leaves layout alone,
+    // so the grid's offset inside the stage stays valid between measurements.
+    var m = null, lastPinned = null;
+    function measure(pinned) {
       var vh = window.innerHeight;
+      m = { vh: vh };
+      if (!pinned) return;
       var headH = head ? head.offsetHeight : 0;
-      var pinTop = Math.max(84, Math.round((vh - headH) / 2));      // heading centred on screen
-      var travel = Math.round(vh * 0.9);                           // scroll distance while pinned
-      section.style.setProperty('--pin-top', pinTop + 'px');
-      section.style.setProperty('--pin-space', travel + 'px');
-      // Where the stage would be without the pin (top of the section's content box).
-      var natural = section.getBoundingClientRect().top + parseFloat(getComputedStyle(section).paddingTop);
-      var p = clamp((pinTop - natural) / travel);
-      // Start each card just below the bottom of the screen.
+      m.pinTop = Math.max(84, Math.round((vh - headH) / 2));       // heading centred on screen
+      m.travel = Math.round(vh * 0.9);                            // scroll distance while pinned
+      section.style.setProperty('--pin-top', m.pinTop + 'px');
+      section.style.setProperty('--pin-space', m.travel + 'px');
+      m.pad = parseFloat(getComputedStyle(section).paddingTop) || 0;
       var gridOffset = grid.getBoundingClientRect().top - stage.getBoundingClientRect().top;
-      var start = Math.max(120, vh - (pinTop + gridOffset) + 40);
+      m.start = Math.max(120, vh - (m.pinTop + gridOffset) + 40);  // start each card just below the screen
+    }
+
+    function updatePinned() {
+      // Read: where the stage would be without the pin (top of the section's content box).
+      var natural = section.getBoundingClientRect().top + m.pad;
+      var p = clamp((m.pinTop - natural) / m.travel);
+      // Write.
       cardsOf().forEach(function (card, i) {
         var k = clamp((p - i * 0.1) / 0.62);
-        card.style.setProperty('--rise', (start * (1 - ease(k))).toFixed(1) + 'px');
+        card.style.setProperty('--rise', (m.start * (1 - ease(k))).toFixed(1) + 'px');
       });
       if (head) head.style.setProperty('--rise', '0px');
     }
 
     // Phones: no pin (a column of cards is taller than the screen); a simple staggered rise.
     function updateSimple() {
-      var vh = window.innerHeight;
       var top = grid.getBoundingClientRect().top;
-      var p = clamp((vh - top) / (vh * 0.55));
+      var p = clamp((m.vh - top) / (m.vh * 0.55));
       cardsOf().forEach(function (card, i) {
         var k = clamp((p - i * 0.14) / 0.6);
         card.style.setProperty('--rise', (200 * (1 - ease(k))).toFixed(1) + 'px');
@@ -1152,14 +1261,21 @@
     function update() {
       ticking = false;
       var pinned = !!(stage && spacer && wide.matches);
-      section.classList.toggle('is-pinned', pinned);
+      if (pinned !== lastPinned) {
+        lastPinned = pinned;
+        section.classList.toggle('is-pinned', pinned);
+        m = null;
+      }
+      if (!m) measure(pinned);
       if (pinned) updatePinned(); else updateSimple();
     }
     function request() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
+    function remeasure() { m = null; request(); }
     window.addEventListener('scroll', request, { passive: true });
-    window.addEventListener('resize', request);
+    window.addEventListener('resize', remeasure);
     // Cards rendered later from the API need their offset set immediately.
-    new MutationObserver(request).observe(grid, { childList: true });
+    new MutationObserver(remeasure).observe(grid, { childList: true });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(remeasure);
     grid.classList.add('is-rising');
     update();
   }
@@ -1248,6 +1364,13 @@
     card.classList.add('lt-ready');
 
     var shown = -1, signed = false, ticking = false, dryTimer = 0, opened = false;
+    // Nib positions per word, measured in one batch and reused until the layout changes
+    // (offsets ignore transforms, so the unfold/drone transforms don't invalidate them).
+    var pos = null;
+    function positions() {
+      if (!pos) pos = words.map(function (w) { return [w.offsetLeft + w.offsetWidth + 4, w.offsetTop]; });
+      return pos;
+    }
     function open() {
       if (opened) return;
       opened = true;
@@ -1258,13 +1381,16 @@
       p = Math.max(0, Math.min(1, p));
       var n = Math.round(p * words.length);
       if (n !== shown) {
-        for (var i = 0; i < words.length; i++) {
+        var at = positions()[Math.max(0, n - 1)];                // read (cached) before any write
+        // Only words whose state can change: between the old and new count, plus the 4 "fresh" ones.
+        var from = shown < 0 ? 0 : Math.max(0, Math.min(n, shown) - 4);
+        var to = shown < 0 ? words.length : Math.min(words.length, Math.max(n, shown));
+        for (var i = from; i < to; i++) {
           words[i].classList.toggle('is-ink', i < n);
           words[i].classList.toggle('is-fresh', i < n && i >= n - 4);
         }
         shown = n;
-        var w = words[Math.max(0, n - 1)];
-        nib.style.transform = 'translate(' + (w.offsetLeft + w.offsetWidth + 4) + 'px,' + w.offsetTop + 'px)';
+        nib.style.transform = 'translate(' + at[0] + 'px,' + at[1] + 'px)';
         nib.classList.toggle('is-on', n > 0 && n < words.length);
         // The wet-ink shine dries once the reader pauses.
         clearTimeout(dryTimer);
@@ -1287,7 +1413,8 @@
     function onScroll() {
       if (!ticking) { ticking = true; requestAnimationFrame(update); }
     }
-    window.addEventListener('resize', function () { shown = -1; });
+    window.addEventListener('resize', function () { shown = -1; pos = null; });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { pos = null; });
 
     if (!driven) {
       var io = new IntersectionObserver(function (entries) {
@@ -1304,11 +1431,11 @@
     }
 
     // Desk-lamp glow that follows the pointer over the paper.
-    card.addEventListener('pointermove', function (e) {
+    card.addEventListener('pointermove', perFrame(function (e) {
       var b = card.getBoundingClientRect();
       card.style.setProperty('--mx', (e.clientX - b.left) + 'px');
       card.style.setProperty('--my', (e.clientY - b.top) + 'px');
-    });
+    }), { passive: true });
 
     return { open: open, ink: ink };
   }
@@ -1508,6 +1635,13 @@
     }
 
     var progress = 0, running = false, revealed = false;
+    // The note's offsets ignore the transform this loop writes, so they only change on resize.
+    var box = null;
+    function noteBox() {
+      if (!box) box = { x: founders.offsetLeft, y: founders.offsetTop, w: founders.offsetWidth, h: founders.offsetHeight };
+      return box;
+    }
+    window.addEventListener('resize', function () { box = null; });
     function readProgress() {
       var r = section.getBoundingClientRect();
       var track = r.height - (window.innerHeight || 1);
@@ -1515,7 +1649,9 @@
     }
     function easeInOut(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
 
+    var raf = 0;
     function frame(t) {
+      raf = 0;
       if (!running) return;
       readProgress();
       var p = progress;
@@ -1525,8 +1661,8 @@
       var IMPACT = 0.42;
       var cx = W / 2, cy = H / 2 + 34;               // screen centre (below the header)
 
-      // Where the real note sits (stage coordinates, untransformed layout box)
-      var dom = { x: founders.offsetLeft, y: founders.offsetTop, w: founders.offsetWidth, h: founders.offsetHeight };
+      // Where the real note sits (stage coordinates, untransformed layout box; cached, see below)
+      var dom = noteBox();
       var NOTE_H = NOTE_W * dom.h / dom.w;
       var noteCY = 52 + CABLE + NOTE_H / 2;            // drone centre → note centre, in drone units
 
@@ -1669,14 +1805,15 @@
       if (hint) hint.style.opacity = 1 - clamp(p / 0.1);
       if (letter) letter.ink((p - 0.7) / 0.25);
 
-      requestAnimationFrame(frame);
+      raf = requestAnimationFrame(frame);
     }
 
-    // Only animate while the section is on screen.
+    // Only animate while the section is on screen (one loop at most, cancelled on exit).
     new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
-        if (entry.isIntersecting && !running) { running = true; requestAnimationFrame(frame); }
-        else if (!entry.isIntersecting) running = false;
+        running = entry.isIntersecting;
+        if (running && !raf) raf = requestAnimationFrame(frame);
+        else if (!running && raf) { cancelAnimationFrame(raf); raf = 0; }
       });
     }, { threshold: 0 }).observe(section);
   }
@@ -1721,21 +1858,26 @@
         card.style.pointerEvents = cos > 0.02 ? 'auto' : 'none';
       });
     }
+    var raf = 0;
     function frame(t) {
+      raf = 0;
       if (!running) return;
       var dt = last ? Math.min(0.1, (t - last) / 1000) : 0;
       last = t;
-      if (!marquee.matches(':hover') && !marquee.classList.contains('is-dropping')) keyring.angle -= SPEED * dt;  // negative = front card moves left
-      place();
-      requestAnimationFrame(frame);
+      // Paused on hover / during the card drop: nothing moves, so skip the style writes.
+      if (!marquee.matches(':hover') && !marquee.classList.contains('is-dropping') && dt) {
+        keyring.angle -= SPEED * dt;  // negative = front card moves left
+        place();
+      }
+      raf = requestAnimationFrame(frame);
     }
     place();
 
-    // Only turn while the cards are on screen.
+    // Only turn while the cards are on screen (one loop at most, cancelled on exit).
     new IntersectionObserver(function (entries) {
-      var on = entries[entries.length - 1].isIntersecting;
-      if (on && !running) { running = true; last = 0; requestAnimationFrame(frame); }
-      else if (!on) running = false;
+      running = entries[entries.length - 1].isIntersecting;
+      if (running && !raf) { last = 0; raf = requestAnimationFrame(frame); }
+      else if (!running && raf) { cancelAnimationFrame(raf); raf = 0; }
     }, { threshold: 0 }).observe(marquee);
   }
 
@@ -1762,10 +1904,11 @@
         var dir = Math.random() < 0.5 ? -1 : 1;
         card.style.setProperty('--fall-rot', (dir * (14 + Math.random() * 22)).toFixed(1) + 'deg');
         card.style.setProperty('--fall-x', (dir * (20 + Math.random() * 60)).toFixed(0) + 'px');
-        card.style.setProperty('--fall-delay', (i * 90 + Math.random() * 80).toFixed(0) + 'ms');
+        card.style.setProperty('--fall-delay', Math.min(140, i * 40 + Math.random() * 30).toFixed(0) + 'ms');
         card.classList.add('is-falling');
       });
-      setTimeout(function () { window.location.href = link.href; }, 1150);
+      // Fall is 380ms + ≤140ms stagger: open the page as the last card leaves.
+      setTimeout(function () { window.location.href = link.href; }, 540);
     });
     // Coming back with the browser's Back button: put the cards back.
     window.addEventListener('pageshow', function (ev) {
@@ -1795,11 +1938,11 @@
         var dir = Math.random() < 0.5 ? -1 : 1;
         card.style.setProperty('--fall-rot', (dir * (14 + Math.random() * 22)).toFixed(1) + 'deg');
         card.style.setProperty('--fall-x', (dir * (20 + Math.random() * 60)).toFixed(0) + 'px');
-        card.style.setProperty('--fall-delay', ((i % 6) * 90 + Math.random() * 80).toFixed(0) + 'ms');
+        card.style.setProperty('--fall-delay', Math.min(140, (i % 6) * 28 + Math.random() * 30).toFixed(0) + 'ms');
         card.classList.add('is-falling');
       });
-      if (link) { setTimeout(function () { window.location.href = link.href; }, 1150); return; }
-      // No page to open yet: after a pause, the fallen cards rise back and everything carries on.
+      if (link) { setTimeout(function () { window.location.href = link.href; }, 540); return; }
+      // No page to open yet: after a short beat, the fallen cards rise back and everything carries on.
       setTimeout(function () {
         others.forEach(function (c) { c.classList.remove('is-falling'); c.classList.add('is-returning'); });
         chosen.classList.remove('is-chosen');
@@ -1807,12 +1950,32 @@
           others.forEach(function (c) { c.classList.remove('is-returning'); });
           marquee.classList.remove('is-dropping');
           busy = false;
-        }, 1300);
-      }, 1900);
+        }, 560);
+      }, 900);
+    });
+    // Coming back with the browser's Back button: the page is restored mid-fall, so put
+    // every card back and let the ring turn again.
+    window.addEventListener('pageshow', function (ev) {
+      if (!ev.persisted) return;
+      busy = false;
+      marquee.classList.remove('is-dropping');
+      $$('.event', marquee).forEach(function (c) { c.classList.remove('is-falling', 'is-chosen', 'is-returning'); });
     });
   }
 
+  /* ---------- Pause CSS loops (marquees, tickers, story columns) while off screen ----------
+     .is-offscreen sets animation-play-state: paused (css/styles.css), so the compositor stops
+     ticking loops nobody can see. Hover-pause and reduced motion are handled in CSS. */
+  function pauseOffscreen() {
+    if (reduce || !('IntersectionObserver' in window)) return;
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { e.target.classList.toggle('is-offscreen', !e.isIntersecting); });
+    }, { rootMargin: '100px 0px' });
+    $$('.marquee, .company-marquee, .ticker, .events-marquee, .stories-col').forEach(function (el) { io.observe(el); });
+  }
+
   function boot() {
+    pauseOffscreen();
     header();
     programDrop();
     workshopDrop();

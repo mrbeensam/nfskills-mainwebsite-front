@@ -248,7 +248,7 @@ h1, .section-title { letter-spacing: -.03em; }
 
 /* Splash/particle reveal fallback: shows the headline if particles never run */
 @media (prefers-reduced-motion: no-preference) {
-  .js .particle-wrap h1 { animation: particle-text-fallback .4s 6s forwards; }
+  .js .particle-wrap h1 { animation: particle-text-fallback .3s 2.5s forwards; }
 }
 @keyframes particle-text-fallback { to { opacity: 1; } }
 
@@ -280,7 +280,7 @@ h1, .section-title { letter-spacing: -.03em; }
 }
 .stat-glow {
   position: absolute; inset: 0; width: 100%; height: 100%; opacity: .45;
-  filter: blur(10px);
+  /* no CSS blur on a canvas that repaints every frame */
   -webkit-mask-image: linear-gradient(to left, transparent, #000);
           mask-image: linear-gradient(to left, transparent, #000);
   pointer-events: none;
@@ -298,10 +298,19 @@ h1, .section-title { letter-spacing: -.03em; }
 .cta-band { text-align: center; padding: 96px 0; }
 .cta-band .hero-cta { justify-content: center; }
 
-.js [data-reveal] { clip-path: inset(100% 0 0 0); }
-.js [data-reveal="down"] { clip-path: inset(0 0 100% 0); }
-.js [data-reveal].is-in { animation: at-wipe-up .32s var(--ease-out) var(--d, 0ms) both; }
-.js [data-reveal="down"].is-in { animation: at-wipe-down .34s var(--ease-out) var(--d, 0ms) both; }
+/* Reveals: opacity + the separate `translate` property, 600ms (was a 320ms clip-path wipe
+   whose keyframes this stylesheet never defined) */
+.js [data-reveal] { opacity: 0; translate: 0 16px; }
+.js [data-reveal="down"] { translate: 0 -16px; }
+.js [data-reveal].is-in {
+  opacity: 1; translate: none;
+  transition: opacity .6s cubic-bezier(.16, 1, .3, 1), translate .6s cubic-bezier(.16, 1, .3, 1);
+  transition-delay: var(--d, 0ms);
+}
+/* Splash panels slide off with transform; the logo/underline trace is a one-shot SVG stroke draw */
+@keyframes at-wipe-out-up { to { transform: translateY(-100%); } }
+@keyframes at-wipe-out-down { to { transform: translateY(100%); } }
+@keyframes at-trace { to { stroke-dashoffset: 0; } }
 
 /* Trace underline under a heading (at-trace) */
 .trace-heading { position: relative; display: inline-block; }
@@ -564,15 +573,15 @@ h1, .section-title { letter-spacing: -.03em; }
   padding: 18px 12px; background: none; border: 0; color: inherit; font: inherit; font-weight: 600;
   text-align: left; cursor: pointer;
 }
-.faq-q::after { content: "+"; font-size: 1.4rem; font-weight: 400; transition: transform .25s var(--ease-soft); }
+.faq-q::after { content: "+"; font-size: 1.4rem; font-weight: 400; transition: transform .2s var(--ease-soft); }
 .faq-q[aria-expanded="true"]::after { transform: rotate(45deg); }
-.faq-a { overflow: hidden; }
-.faq-a[data-state="open"]   { animation: collapse-down .25s ease-out both; }
-.faq-a[data-state="closed"] { animation: collapse-up .25s ease-out both; }
+/* No height animation: the panel toggles at once, the answer fades/settles (opacity + transform) */
+.faq-a[data-state="open"] .faq-inner   { animation: faq-in .22s var(--ease-soft) both; }
+.faq-a[data-state="closed"] .faq-inner { animation: faq-out .16s ease-in both; }
 .faq-inner { padding: 0 12px 18px; color: var(--muted); }
-.highlight-question { animation: highlight-question-fade 5s both; }
-@keyframes collapse-down { from { height: 0; } to { height: var(--content-height); } }
-@keyframes collapse-up   { from { height: var(--content-height); } to { height: 0; } }
+.highlight-question { animation: highlight-question-fade 3s both; }
+@keyframes faq-in  { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@keyframes faq-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-6px); } }
 
 .tooltip-demo { margin-top: 40px; color: var(--muted); }
 .tip {
@@ -685,14 +694,18 @@ h1, .section-title { letter-spacing: -.03em; }
 .site-footer { margin-top: 40px; padding: 28px 0; border-top: 1px solid var(--line); color: var(--dim); }
 .footer-row { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .footer-row p { margin: 0; }
+/* Pulse ring = a pseudo-element scaling out and fading (was an animated box-shadow, a repaint per frame) */
 .live-dot {
-  display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%;
-  background: var(--green); animation: pulse 1.8s ease-out infinite;
+  position: relative; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%;
+  background: var(--green);
+}
+.live-dot::after {
+  content: ''; position: absolute; inset: 0; border-radius: 50%; background: rgba(131, 201, 154, .6);
+  animation: pulse 1.8s ease-out infinite;
 }
 @keyframes pulse {
-  0%   { box-shadow: 0 0 0 0 rgba(131, 201, 154, .6); }
-  70%  { box-shadow: 0 0 0 10px rgba(131, 201, 154, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(131, 201, 154, 0); }
+  0%   { transform: scale(1); opacity: .9; }
+  70%, 100% { transform: scale(3.5); opacity: 0; }
 }
 
 /* =====================================================================
@@ -734,7 +747,7 @@ h1, .section-title { letter-spacing: -.03em; }
     scroll-behavior: auto !important;
   }
   #at-splash { display: none; }
-  .js [data-reveal], .js [data-reveal="down"] { clip-path: none; }
+  .js [data-reveal], .js [data-reveal="down"] { opacity: 1; translate: none; }
   .js .particle-wrap h1 { opacity: 1; }
   .particle-canvas { display: none; }
   .flow-text, .stats-number-flow {
