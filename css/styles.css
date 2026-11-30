@@ -1455,7 +1455,9 @@ button { font: inherit; cursor: pointer; }
 /* ---------- Dotted facade image (below Workshops) ----------
    The image file is untouched: it is shown through a grid of dots (CSS mask)
    and its edges fade into the page background. */
-.facade { padding: 8px 0 72px; overflow-x: clip; }
+.facade { padding: 24px 0 72px; overflow-x: clip; }
+/* The 3D ring keeps ~50px of empty room under its cards; tuck the picture up into it */
+#events:has(.is-ring) + .facade { padding-top: 0; margin-top: -50px; }
 .facade-fig { margin: 0; }
 /* The picture breaks out of the text column: nearly full screen width, up to its native 1496px */
 .facade-fade {
