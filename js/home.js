@@ -139,7 +139,30 @@ async function loadPrograms() {
   }
 }
 
+// Community showcase video: plays only while visible, with a mute/unmute toggle.
+function initHeroVideo() {
+  const box = document.querySelector('[data-hero-video]');
+  if (!box) return;
+  const video = box.querySelector('video');
+  const btn = box.querySelector('.hero-video-sound');
+
+  btn.addEventListener('click', () => {
+    video.muted = !video.muted;
+    if (!video.muted) video.play().catch(() => {});
+    btn.setAttribute('aria-pressed', String(!video.muted));
+    btn.setAttribute('aria-label', video.muted ? 'Unmute video' : 'Mute video');
+  });
+
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) video.play().catch(() => {});
+      else video.pause();
+    }, { threshold: 0.15 }).observe(box);
+  }
+}
+
 document.addEventListener('DOMContentLoaded', () => {
+  initHeroVideo();
   renderMarquees();
   renderCompanies();
   renderBackers();
