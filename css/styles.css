@@ -229,16 +229,6 @@ button { font: inherit; cursor: pointer; }
   box-shadow: 0 30px 80px -30px #000c;
 }
 .hero-video video { display: block; width: 100%; height: 100%; object-fit: cover; }
-.hero-video-sound {
-  position: absolute; right: 16px; bottom: 16px; width: 42px; height: 42px; border-radius: 50%;
-  display: grid; place-items: center; cursor: pointer; color: #fff;
-  background: #0009; border: 1px solid #ffffff33; backdrop-filter: blur(6px);
-  transition: background .2s, transform .2s;
-}
-.hero-video-sound:hover { background: #000c; transform: scale(1.06); }
-.hero-video-sound .sound-on { display: none; }
-.hero-video-sound[aria-pressed="true"] .sound-on { display: inline; }
-.hero-video-sound[aria-pressed="true"] .sound-off { display: none; }
 @media (max-width: 900px) {
   .community-split { grid-template-columns: 1fr; gap: 28px; }
 }

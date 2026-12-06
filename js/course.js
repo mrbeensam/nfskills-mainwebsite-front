@@ -27,6 +27,33 @@ function countdown(c, prefix) {
     : `<span>${esc(prefix)}[00d : 00h : 00m : 00s]</span>`;
 }
 
+/* ---------- Key facts row ----------
+   Default: weeks | experts | enrolment date | buttons, in one row.
+   With "statsVideo" (set in courses.json): buttons above the facts on the left, the video on the right. */
+function statsBlock(c, weeks, experts, brochureAttrs) {
+  const facts = `
+        <div class="pg-stat"><b>${esc(weeks)}</b><span>weeks</span></div>
+        <div class="pg-stat"><b>${esc(experts)}</b><span>experts</span></div>
+        <div class="pg-stat pg-stat-date"><b>${esc(shortDate(c.enrolmentEnds))}</b><span>${countdown(c, 'enrolment ends in ')}</span></div>`;
+  const buttons = `<div class="pg-stat-cta">${solidBtn('#apply', 'Apply now')}${lineBtn(brochureAttrs.href, 'Get the full curriculum', brochureAttrs.extra)}</div>`;
+
+  if (!c.statsVideo) {
+    return `<section class="pg-stats"><div class="pg-in pg-stats-in">${facts}${buttons}</div></section>`;
+  }
+  return `
+    <section class="pg-stats pg-stats-media">
+      <div class="pg-in pg-stats-media-in">
+        <div class="pg-stats-left">
+          ${buttons}
+          <div class="pg-stats-in">${facts}</div>
+        </div>
+        <div class="pg-stats-video">
+          <video src="${esc(c.statsVideo)}" muted loop playsinline preload="metadata" aria-hidden="true"${reduceMotion() ? '' : ' autoplay'}></video>
+        </div>
+      </div>
+    </section>`;
+}
+
 /* ---------- Hero, key facts, "Mentors from" ---------- */
 function heroBlock(c, weeks, experts, brochureAttrs) {
   const offer = isFilled(c.offer)
@@ -50,14 +77,7 @@ function heroBlock(c, weeks, experts, brochureAttrs) {
         </div>
       </div>
     </section>
-    <section class="pg-stats">
-      <div class="pg-in pg-stats-in">
-        <div class="pg-stat"><b>${esc(weeks)}</b><span>weeks</span></div>
-        <div class="pg-stat"><b>${esc(experts)}</b><span>experts</span></div>
-        <div class="pg-stat pg-stat-date"><b>${esc(shortDate(c.enrolmentEnds))}</b><span>${countdown(c, 'enrolment ends in ')}</span></div>
-        <div class="pg-stat-cta">${solidBtn('#apply', 'Apply now')}${lineBtn(brochureAttrs.href, 'Get the full curriculum', brochureAttrs.extra)}</div>
-      </div>
-    </section>
+    ${statsBlock(c, weeks, experts, brochureAttrs)}
     <section class="pg-from">
       <div class="pg-in pg-from-in">
         <div class="pg-from-label">
