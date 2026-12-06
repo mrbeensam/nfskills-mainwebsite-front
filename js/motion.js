@@ -1440,14 +1440,14 @@
     return { open: open, ink: ink };
   }
 
-  /* ---------- Founders' note drone intro (scroll-controlled) ----------
+  /* ---------- Founders' note drone intro (plays once, time-driven) ----------
      <section data-drone> > .drone-stage > canvas.drone-canvas + .drone-hint + .founders
-     The section turns into a tall scroll track and its stage pins to the screen. Scroll drives it:
+     When the section is mostly on screen it plays once over ~7s (fractions of the run):
        0    – .45  a drone flies at the screen from the upper right, rotors spinning, dust streaking past
        .45  – .60  it hits the glass: crisp flash, lens flare, shockwave ripples, camera shake
        .50  – .68  the founders' note pulls back into view (scale down, blur clears)
        .68  – .95  the letter inks in word by word, then it is signed and sealed
-     Scroll back up and it all plays in reverse (except the signature, which stays).
+     It then holds on the finished note; scrolling does not replay or reverse it.
      Only on wide screens where the whole note fits on one screen; otherwise the section is plain. */
   function droneFounders() {
     var section = $('[data-drone]');
@@ -1642,18 +1642,19 @@
       return box;
     }
     window.addEventListener('resize', function () { box = null; });
-    function readProgress() {
-      var r = section.getBoundingClientRect();
-      var track = r.height - (window.innerHeight || 1);
-      progress = clamp(-r.top / (track || 1));
+    // Time-driven: plays once, start to finish, when the section comes into view.
+    var DURATION = 7000, startT = null, finished = false;
+    function readProgress(t) {
+      if (startT === null) startT = t;
+      progress = clamp((t - startT) / DURATION);
     }
     function easeInOut(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
 
     var raf = 0;
     function frame(t) {
       raf = 0;
-      if (!running) return;
-      readProgress();
+      if (!running && !finished) return;
+      if (!finished) readProgress(t);
       var p = progress;
       var f = fitCanvas(canvas), ctx = f.ctx, W = f.w, H = f.h;
       ctx.clearRect(0, 0, W, H);
@@ -1805,17 +1806,26 @@
       if (hint) hint.style.opacity = 1 - clamp(p / 0.1);
       if (letter) letter.ink((p - 0.7) / 0.25);
 
+      if (p >= 1) { finished = true; running = false; return; } // played once: hold the final frame
       raf = requestAnimationFrame(frame);
     }
 
-    // Only animate while the section is on screen (one loop at most, cancelled on exit).
-    new IntersectionObserver(function (entries) {
+    // Redraw the final frame if the layout changes after it has played.
+    window.addEventListener('resize', function () {
+      if (finished && !raf) raf = requestAnimationFrame(frame);
+    });
+
+    // Start once the section is mostly on screen; it then plays through on its own.
+    var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
-        running = entry.isIntersecting;
-        if (running && !raf) raf = requestAnimationFrame(frame);
-        else if (!running && raf) { cancelAnimationFrame(raf); raf = 0; }
+        if (entry.intersectionRatio >= 0.6 && !running && !finished) {
+          running = true;
+          io.disconnect();
+          if (!raf) raf = requestAnimationFrame(frame);
+        }
       });
-    }, { threshold: 0 }).observe(section);
+    }, { threshold: [0, 0.6] });
+    io.observe(section);
   }
 
   /* ---------- Workshops card ring ----------

@@ -379,14 +379,13 @@ button { font: inherit; cursor: pointer; }
 }
 
 /* ---------- Founders' note drone intro (js/motion.js, droneFounders) ----------
-   Desktop only. The section becomes a tall scroll track; its stage pins to the screen.
-   Scroll 0–45%: drone flies at the screen · 45–60%: impact flash, ripple, shake ·
-   50–68%: the note pulls back into view · 68–95%: the letter inks in, then signs. */
+   Desktop only. Plays once on its own (about 7s) when the section comes into view:
+   drone flies at the screen · impact flash, ripple, shake ·
+   the note pulls back into view · the letter inks in, then signs. */
 .drone-canvas, .drone-hint { display: none; }
-/* Scroll length of the whole sequence: taller = slower (every stage stretches evenly) */
-.drone-on { padding: 0; height: 650vh; }
+.drone-on { padding: 0; height: 100vh; }
 .drone-on .drone-stage {
-  position: sticky; top: 0; height: 100vh; overflow: hidden;
+  position: relative; height: 100vh; overflow: hidden;
   display: flex; align-items: center; padding-top: 68px;
 }
 /* In the drone version the whole block (both founders + the letter) is the note the drone carries */
@@ -400,7 +399,7 @@ button { font: inherit; cursor: pointer; }
   display: block; position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none;
 }
 .drone-on .drone-hint {
-  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  display: none; flex-direction: column; align-items: center; gap: 10px;
   position: absolute; left: 50%; bottom: 34px; transform: translateX(-50%); z-index: 3; pointer-events: none;
   font-family: var(--font-mono); font-size: .72rem; letter-spacing: .24em; text-transform: uppercase; color: var(--gold);
 }
